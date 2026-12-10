@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>看護過程 関連図メーカー v2.4（14項目連携・患者中心モデル）</title>
+<title>看護過程 関連図メーカー v2.5（14項目連携・患者中心モデル）</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cytoscape@3/dist/cytoscape.min.js"></script>
 <style>
@@ -53,7 +53,7 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 <body>
 <div class="container">
 <header>
-<h1>🩺 患者中心型 関連図メーカー v2.4（14項目連携版）</h1>
+<h1>🩺 患者中心型 関連図メーカー v2.5（14項目連携版）</h1>
 <div class="api-box">
 <label>Gemini APIキー</label>
 <input type="password" id="apiKey" placeholder="AIzaSy...">
@@ -175,13 +175,17 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 
 <div style="margin-top:14px">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-<strong>🎯 患者中心ビュー（放射状レイアウト）</strong>
+<strong>🎯 配置ビュー（見本風エリア配置／放射状）</strong>
 <span style="display:flex;gap:6px">
-<button class="btn-import" onclick="renderCenterView()">🎯 患者中心ビューで表示</button>
-<button class="btn-secondary" onclick="downloadCenterPNG()">⬇️ 中心ビュー高画質PNG</button>
+<select id="layoutMode" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="area" selected>見本風エリア配置</option>
+<option value="radial">放射状</option>
+</select>
+<button class="btn-import" onclick="renderCenterView()">🎯 配置ビューで表示</button>
+<button class="btn-secondary" onclick="downloadCenterPNG()">⬇️ 配置ビュー高画質PNG</button>
 </span>
 </div>
-<p class="small">真ん中が患者本人、その周りに背景・社会面・心理面・病態、さらに外側に症状・看護問題が広がります。ドラッグでマスを動かせます。ピンチ／ホイールで拡大縮小できます。今の関連図（上の図と同じデータ）から変換します。</p>
+<p class="small">見本風エリア配置：左上＝社会面（淡い水色）、右上＝心理面（淡い黄色）、その下の結節点に患者本人、中央〜下＝病態（白地）、最下段＝看護問題が番号順に横一列。上から下へ読む配置です。放射状も選べます。ドラッグでマスを動かせます。</p>
 <div id="cy" style="height:640px;border:1px dashed var(--border);border-radius:6px;background:#fff"></div>
 </div>
 </div>
@@ -412,13 +416,60 @@ function parseMermaidToGraph(code){
   }
   return {nodes:Object.values(nodes),edges};
 }
+
+const ZONE_OF={life:'SOCIAL',psycho:'PSYCHO',cause:'PATHO',disease:'PATHO',symptom:'PATHO',risk:'PATHO',treat:'PATHO',problem:'PROBLEMS',patient:null};
+const ZONES=[
+ {id:'SOCIAL',label:'社会面',bg:'#e1f0fa'},
+ {id:'PSYCHO',label:'心理面',bg:'#fff8d6'},
+ {id:'PATHO',label:'病態',bg:'#ffffff'},
+ {id:'PROBLEMS',label:'看護問題',bg:'#fdf3e3'}
+];
+function computeDepths(g){
+  const depth={}; g.nodes.forEach(n=>depth[n.id]=0);
+  for(let k=0;k<g.nodes.length;k++){
+    for(const e of g.edges){
+      if(e.type==='---') continue;
+      if(depth[e.target] < depth[e.source]+1 && depth[e.source]>=0) depth[e.target]=depth[e.source]+1;
+    }
+  }
+  return depth;
+}
+function computeAreaPositions(g){
+  const depth=computeDepths(g);
+  const byZone={SOCIAL:[],PSYCHO:[],PATHO:[],PROBLEMS:[]};
+  let patient=null;
+  for(const n of g.nodes){ const z=ZONE_OF[n.cls]||'PATHO'; if(n.cls==='patient'){patient=n; continue;} byZone[z].push(n); }
+  const NW=190, NH=100;
+  const pos={};
+  function placeZone(list, x0, y0, sortByNum){
+    if(sortByNum){ list.sort((a,b)=>{const na=(a.label.match(/#(\d+)/)||[0,99])[1]; const nb=(b.label.match(/#(\d+)/)||[0,99])[1]; return (+na)-(+nb);}); list.forEach((n,i)=>{pos[n.id]={x:x0+i*NW, y:y0};}); return {w:list.length*NW, h:NH}; }
+    const minD=Math.min(...list.map(n=>depth[n.id]||0));
+    const rows={}; let maxCol=0, maxRow=0;
+    const sorted=[...list].sort((a,b)=>(depth[a.id]-depth[b.id]));
+    for(const n of sorted){ const col=(depth[n.id]||0)-minD; const row=rows[col]||0; rows[col]=row+1; maxCol=Math.max(maxCol,col); maxRow=Math.max(maxRow,row); pos[n.id]={x:x0+col*NW, y:y0+row*NH}; }
+    return {w:(maxCol+1)*NW, h:(maxRow+1)*NH};
+  }
+  const soc=placeZone(byZone.SOCIAL, 90, 70, false);
+  const topH=Math.max(soc.h, 200);
+  const ptX=soc.w+190;
+  if(patient) pos[patient.id]={x:ptX, y:70+topH/2};
+  const psy=placeZone(byZone.PSYCHO, ptX+220, 70, false);
+  const pathoY=70+topH+110;
+  const pat=placeZone(byZone.PATHO, 90, pathoY, false);
+  const probY=pathoY+pat.h+90;
+  placeZone(byZone.PROBLEMS, 90, probY, true);
+  return pos;
+}
 function renderCenterView(){
   const code=document.getElementById('mermaidCode').value.trim();
   if(!code) return alert('先に関連図を描画してください（デモ描画でもOKです）。そのデータで中心ビューを作ります。');
   const g=parseMermaidToGraph(code);
   if(!g.nodes.length) return alert('図のデータを読み取れませんでした。');
+  const mode=(document.getElementById('layoutMode')||{}).value||'area';
+  const areaPos = mode==='area' ? computeAreaPositions(g) : null;
   const elements=[
-    ...g.nodes.map(n=>{const st=CLASS_STYLE[n.cls]||CLASS_STYLE.cause; return {data:{id:n.id,label:n.label,cls:n.cls,level:st.level}};}),
+    ...(mode==='area' ? ZONES.map(z=>({data:{id:'ZONE_'+z.id,label:z.label,zone:z.id}})) : []),
+    ...g.nodes.map(n=>{const st=CLASS_STYLE[n.cls]||CLASS_STYLE.cause; const d={id:n.id,label:n.label,cls:n.cls,level:st.level}; if(mode==='area' && ZONE_OF[n.cls]) d.parent='ZONE_'+ZONE_OF[n.cls]; return {data:d};}),
     ...g.edges.map((e,i)=>({data:{id:'e'+i,source:e.source,target:e.target,type:e.type}}))
   ];
   if(cy) cy.destroy();
@@ -431,21 +482,23 @@ function renderCenterView(){
       {selector:'node[cls="risk"]',style:{'border-style':'dashed'}},
       {selector:'node[cls="treat"]',style:{'border-style':'dashed'}},
       {selector:'node[cls="problem"]',style:{'border-style':'double'}},
-      {selector:'edge',style:{'width':1.5,'line-color':'#888','target-arrow-color':'#888','target-arrow-shape':'triangle','curve-style':'bezier'}},
+      {selector:'node[zone]',style:{'background-color':function(ele){const z=ZONES.find(z=>z.id===ele.data('zone'));return z?z.bg:'#f8f9fa';},'background-opacity':0.65,'border-color':'#cbbfa5','border-width':1,'label':'data(label)','text-valign':'top','text-halign':'center','font-size':'16px','font-weight':'bold','color':'#7a6a53','padding':'18px'}},
+      {selector:'edge',style:{'width':1.5,'line-color':'#888','target-arrow-color':'#888','target-arrow-shape':'triangle','curve-style':(mode==='area'?'taxi':'bezier'),'taxi-direction':'downward','taxi-turn':30}},
       {selector:'edge[type="---"]',style:{'target-arrow-shape':'none','line-color':'#d81b60','width':2}},
       {selector:'edge[type="-.->"]',style:{'line-style':'dotted','line-color':'#999','target-arrow-color':'#999'}},
       {selector:'edge[type="==>"]',style:{'width':4,'line-color':'#16a085','target-arrow-color':'#16a085'}}
     ],
-    layout:{name:'concentric',concentric:function(node){return node.data('level');},levelWidth:function(){return 18;},minNodeSpacing:28,padding:30,startAngle: -Math.PI/2}
+    layout: mode==='area'
+      ? {name:'preset',positions:function(node){return areaPos[node.id()];},padding:30}
+      : {name:'concentric',concentric:function(node){return node.data('level');},levelWidth:function(){return 18;},minNodeSpacing:28,padding:30,startAngle: -Math.PI/2}
   });
   document.getElementById('cy').scrollIntoView({behavior:'smooth'});
 }
 function downloadCenterPNG(){
-  if(!cy) return alert('先に患者中心ビューを表示してください。');
+  if(!cy) return alert('先に配置ビューを表示してください。');
   const url=cy.png({full:true,scale:3,bg:'#ffffff'});
   const a=document.createElement('a');a.href=url;a.download='kanrenzu_center.png';a.click();
 }
 </script>
 </body>
 </html>
-
