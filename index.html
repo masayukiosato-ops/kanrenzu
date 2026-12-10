@@ -1,11 +1,10 @@
 
-100%
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>看護過程 関連図メーカー v2.2（14項目連携・患者中心モデル）</title>
+<title>看護過程 関連図メーカー v2.3（14項目連携・患者中心モデル）</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <style>
 :root{--primary:#d81b60;--accent:#0288d1;--bg:#f8f9fa;--card:#fff;--border:#dee2e6}
@@ -54,7 +53,7 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 <body>
 <div class="container">
 <header>
-<h1>🩺 患者中心型 関連図メーカー v2.2（14項目連携版）</h1>
+<h1>🩺 患者中心型 関連図メーカー v2.3（14項目連携版）</h1>
 <div class="api-box">
 <label>Gemini APIキー</label>
 <input type="password" id="apiKey" placeholder="AIzaSy...">
@@ -129,6 +128,7 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 <span>━ 実線＝顕在的問題（今起きている）</span>
 <span style="border-style:dashed">- - 点線＝潜在的問題（今後のリスク）</span>
 <span>━━▶ 太矢印＝治療・ケア（対象へ向ける）</span>
+<span>― 線（矢印なし）＝患者本人とのつながり・その人の背景</span>
 <span style="background:#fff9c4;border-color:#f39c12">＃番号付き枠＝看護問題</span>
 </div>
 <div class="legend">
@@ -168,6 +168,8 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 <label><input type="checkbox" class="chk">実線と点線を使い分けている？（今＝実線、予測・リスク＝点線）</label>
 <label><input type="checkbox" class="chk">マスとマスの間に中間ステップがあり、「根拠が足りない」と言われない流れになっている？</label>
 <label><input type="checkbox" class="chk">看護問題の数は3〜6個に収まっている？</label>
+<label><input type="checkbox" class="chk">患者本人から社会面・心理面へ線がつながり、本人を中心に広がっている？</label>
+<label><input type="checkbox" class="chk">患者本人から疾患へ直接矢印がなく、生活背景→機序の流れを経由している？</label>
 </div>
 </details>
 </div>
@@ -197,6 +199,7 @@ S1["IT企業勤務<br>デスクワーク・出張多め"]:::life
 S2["仕事が多忙"]:::life
 S3["睡眠時間 5時間<br>必要睡眠 7〜8時間"]:::life
 S4["妻・長男・長女<br>妻と同居"]:::life
+S5["喫煙 1日20本<br>20歳から"]:::life
 S1 --> S2 --> S3
 end
 subgraph PSYCHO["心理面（右上）"]
@@ -210,7 +213,11 @@ S3 --> M1["疲労の蓄積"]:::cause
 M1 --> M2["抵抗力・免疫力低下"]:::cause
 M2 --> M3["感染"]:::cause
 M3 --> D1["細菌性肺炎"]:::disease
-PT --> D1
+S5 --> M2
+PT --- S1
+PT --- S4
+PT --- P1
+D1 --> P1
 D1 --> D2["肺胞の炎症"]:::symptom
 D2 --> D3["ガス交換障害"]:::symptom
 D3 --> D4["低酸素血症<br>SpO2 92〜93%"]:::symptom
@@ -274,6 +281,8 @@ const prompt=`あなたは看護教育の専門家です。以下の患者情報
 1. 出力は \`\`\`mermaid と \`\`\` で囲まれたコードブロックのみ。解説文は一切書かない。
 2. 配置（STEP2）：subgraphを3つ作ること ― 社会面、心理面、病態。書式は必ず subgraph SOCIAL["社会面"] のように半角英字ID＋["日本語タイトル"] とする。患者本人ノード PT は subgraph の外に置き中心とする。社会面subgraphには :::life のノードだけ、心理面subgraphには :::psycho のノードだけを入れ、混在させない。
 3. 骨組み（STEP3）：患者からいきなり疾患・症状へつながない。生活背景→疲労・睡眠不足など→抵抗力低下→感染→疾患、という個別性のストーリーを経由させる。
+3b. 患者中心のつながり（最重要）：PTから疾患ノードへ直接 --> を引くことは禁止する。疾患は必ず背景チェーン（生活背景→機序）の末端に置くこと。PTからは矢印なしの線 --- で最低3本つなぐこと：社会面の入口ノードへ1本、心理面の入口ノードへ1本、家族または生活背景のノードへ1本。この --- は「その人の背景である」という本人とのつながりを表す。因果関係は --> 、本人とのつながりは --- と使い分ける。
+3c. 孤立禁止：どのsubgraphも孤立させない。社会面は背景チェーンで病態へつなぐ。心理面は入口が疾患または入院を表すノードから --> を受け、出口は看護問題へつなぐ。病態は症状から看護問題へつなぐ。結果として、PTを起点に全エリアへたどれる1つの連結した図にすること。PTから看護問題へ直接つながない。
 4. 病態の肉付け（STEP4）：疾患→機序→症状は中間ステップを必ず挟む（例：水分摂取不足→体内水分量の減少→脱水）。直接ジャンプさせない。
 5. 社会・心理面（STEP5）：マスを置いて終わりにせず「だからどうなる？」で気持ちの変化までつなぎ、病態エリアとも1本以上つなぐ。
 6. 看護問題（STEP6）：矢印が複数集まるマスを看護問題とし、数は3〜6個、書式は ["#1 〜"]:::problem 。番号を振る前に必ずマズロー順に並び替えること。呼吸・循環など生命に直結する問題を必ず #1 とし、便秘・清潔・睡眠などの問題を #1 にしてはならない。次が今の苦痛、最後が退院後の生活への影響の順。
