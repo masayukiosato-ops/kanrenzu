@@ -1,300 +1,308 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>看護過程 関連図メーカー（14項目連携・患者中心モデル）</title>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <style>
-    :root {
-      --primary: #d81b60;
-      --accent: #0288d1;
-      --bg: #f8f9fa;
-      --card: #ffffff;
-      --border: #dee2e6;
-    }
-    body {
-      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-      background-color: var(--bg);
-      color: #333;
-      margin: 0;
-      padding: 16px;
-      line-height: 1.5;
-    }
-    .container { max-width: 1400px; margin: 0 auto; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--primary);
-    }
-    h1 { font-size: 1.3rem; margin: 0; color: var(--primary); }
-    .api-box { display: flex; gap: 6px; align-items: center; font-size: 0.85rem; }
-    .api-box input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px; width: 200px; }
-    .grid { display: grid; grid-template-columns: 420px 1fr; gap: 16px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    textarea {
-      width: 100%;
-      height: 400px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      box-sizing: border-box;
-      resize: vertical;
-    }
-    button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; }
-    .btn-import { background: var(--accent); color: #fff; }
-    .btn-secondary { background: #6c757d; color: #fff; }
-    .btn-success { background: #16a085; color: #fff; }
-    .legend {
-      display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem;
-      margin-bottom: 10px; padding: 8px; background: #f1f3f5; border-radius: 6px;
-    }
-    .legend span { padding: 2px 8px; border-radius: 4px; border: 1px solid #ccc; }
-    #diagram-area {
-      min-height: 480px;
-      overflow: auto;
-      border: 1px dashed var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      background: #fff;
-      text-align: center;
-    }
-    #image-preview-box {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      background: #fff3cd;
-      border: 1px solid #ffeeba;
-      border-radius: 6px;
-      text-align: center;
-    }
-    #image-preview-box img {
-      max-width: 100%;
-      border: 1px solid #ccc;
-      margin-top: 8px;
-    }
-    #status { margin-top: 8px; font-size: 0.85rem; color: #d81b60; font-weight: bold; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看護過程 関連図メーカー v2.1（14項目連携・患者中心モデル）</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{--primary:#d81b60;--accent:#0288d1;--bg:#f8f9fa;--card:#fff;--border:#dee2e6}
+*{box-sizing:border-box}
+body{font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:var(--bg);color:#333;margin:0;padding:16px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--primary)}
+h1{font-size:1.25rem;margin:0;color:var(--primary)}
+h2{font-size:1rem;margin:14px 0 6px}
+.api-box{display:flex;gap:6px;align-items:center;font-size:.85rem;flex-wrap:wrap}
+.api-box input{padding:6px 10px;border:1px solid var(--border);border-radius:4px;width:210px}
+.grid{display:grid;grid-template-columns:440px 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;box-shadow:0 2px 4px rgba(0,0,0,.04)}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+textarea{width:100%;height:340px;padding:10px;border:1px solid var(--border);border-radius:6px;font-size:.9rem;resize:vertical}
+textarea.code{height:220px;font-family:monospace;font-size:.78rem}
+button{padding:8px 12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:.85rem}
+button:disabled{opacity:.5}
+.btn-primary{background:var(--primary);color:#fff;width:100%;padding:12px;font-size:1rem;margin-top:10px}
+.btn-import{background:var(--accent);color:#fff}
+.btn-secondary{background:#6c757d;color:#fff}
+.btn-success{background:#16a085;color:#fff}
+.btn-demo{background:#8e44ad;color:#fff;width:100%;padding:10px;margin-top:8px}
+.btn-outline{background:#fff;border:1px solid var(--border);color:#333}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem;margin-bottom:10px;padding:8px;background:#f1f3f5;border-radius:6px}
+.legend span{padding:2px 8px;border-radius:4px;border:1px solid #ccc;background:#fff}
+#diagram-area{min-height:520px;overflow:auto;border:1px dashed var(--border);border-radius:6px;padding:12px;background:#fff;text-align:center}
+#image-preview-box{display:none;margin-top:12px;padding:12px;background:#fff3cd;border:1px solid #ffeeba;border-radius:6px;text-align:center}
+#image-preview-box img{max-width:100%;border:1px solid #ccc;margin-top:8px}
+#status{margin-top:8px;font-size:.85rem;color:var(--primary);font-weight:bold;white-space:pre-wrap}
+details{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-top:8px;background:#fff}
+summary{font-weight:bold;cursor:pointer;font-size:.9rem}
+.step p,.step li{font-size:.85rem}
+.checklist label{display:block;font-size:.85rem;padding:4px 0;cursor:pointer}
+.checklist input{margin-right:6px}
+.kw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kw div{background:#f8f9fa;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:.8rem}
+.badge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:.72rem;color:#fff}
+.b1{background:#cc0000}.b2{background:#e67e22}.b3{background:#2980b9}.b4{background:#8e44ad}
+.small{font-size:.8rem;color:#666}
+.progress{font-size:.85rem;font-weight:bold;color:var(--accent)}
+@media print{header,.left-panel,.toolbar-print{display:none!important}.grid{grid-template-columns:1fr}body{padding:0}}
+</style>
 </head>
 <body>
-
 <div class="container">
-  <header>
-    <h1>🩺 患者中心型 関連図メーカー（14項目連携版）</h1>
-    <div class="api-box">
-      <input type="password" id="apiKey" placeholder="Gemini APIキー (AIzaSy...)">
-      <button class="btn-secondary" onclick="saveKey()">保存</button>
-    </div>
-  </header>
+<header>
+<h1>🩺 患者中心型 関連図メーカー v2.1（14項目連携版）</h1>
+<div class="api-box">
+<label>Gemini APIキー</label>
+<input type="password" id="apiKey" placeholder="AIzaSy...">
+<button class="btn-secondary" onclick="saveKey()">保存</button>
+</div>
+</header>
+<p class="small">参考：看護roo!「関連図の書き方」の STEP(1)〜(6)・凡例・セルフチェックリストに沿って改修した完成版です。APIキーがなくても「デモ描画」で見本を確認できます。</p>
 
-  <div class="grid">
-    <!-- 左パネル：入力＆引用 -->
-    <div class="panel">
-      <div class="toolbar">
-        <button class="btn-import" onclick="importFrom14Koumoku()">📥 14項目ツールから引用</button>
-        <button class="btn-secondary" onclick="pasteFromClipboard()">📋 貼り付け</button>
-        <button class="btn-secondary" onclick="clearText()">クリア</button>
-      </div>
-      <textarea id="patientInfo" placeholder="「📥 14項目ツールから引用」を押すか、14koumokuで出力したアセスメントデータを貼り付けてください。"></textarea>
-      <button id="generateBtn" class="btn-primary" onclick="generateDiagram()">✨ 関連図を自動描画する</button>
-      <div id="status"></div>
-    </div>
+<div class="grid">
+<!-- 左 -->
+<div class="panel left-panel">
+<div class="toolbar">
+<button class="btn-import" onclick="importFrom14Koumoku()">📥 14項目ツールから引用</button>
+<button class="btn-secondary" onclick="pasteFromClipboard()">📋 貼り付け</button>
+<button class="btn-secondary" onclick="clearText()">クリア</button>
+</div>
+<div class="toolbar">
+<button class="btn-outline" onclick="loadSample()">📝 見本事例を読み込む（細菌性肺炎）</button>
+<button class="btn-outline" onclick="saveDraft()">💾 下書き保存</button>
+<button class="btn-outline" onclick="loadDraft()">📂 下書き復元</button>
+</div>
+<textarea id="patientInfo" placeholder="14項目ツールから引用するか、アセスメントデータを貼り付けてください。迷ったら、まず『見本事例を読み込む』で練習できます。"></textarea>
 
-    <!-- 右パネル：関連図表示 -->
-    <div class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong>患者中心 関連図</strong>
-        <button class="btn-success" onclick="showSaveableImage()">📷 iPad保存用画像を表示</button>
-      </div>
+<details class="step" open>
+<summary>STEP(1) キーワードを拾う ― 4つの視点</summary>
+<p>記録・カルテ・アセスメントシートから、迷ったら全部拾うのが原則です。医療用語だけでなく生活や気持ちの言葉もそのまま拾ってください。</p>
+<div class="kw">
+<div><span class="badge b1">①</span> <b>病気・診断名</b><br>例：細菌性肺炎、高血圧</div>
+<div><span class="badge b2">②</span> <b>症状・検査値・現病歴・既往歴</b><br>例：発熱、咳嗽、SpO2 92〜93%（異常値を拾う）</div>
+<div><span class="badge b3">③</span> <b>生活・仕事・環境</b><br>例：IT企業勤務、睡眠5時間、妻と同居</div>
+<div><span class="badge b4">④</span> <b>気持ち・感情</b><br>例：申し訳なさ、不安、ストレス</div>
+</div>
+</details>
 
-      <div class="legend">
-        <span style="background:#fff0f5; border-color:#d81b60;">● 患者本人（中心）</span>
-        <span style="background:#f5f5f5; border-color:#666;">背景・既往</span>
-        <span style="background:#ffe6e6; border-color:#cc0000;">主疾患</span>
-        <span style="background:#fff4e6; border-color:#e67e22;">身体症状</span>
-        <span style="background:#e8f4f8; border-color:#2980b9;">生活・14項目</span>
-        <span style="background:#f3e8fd; border-color:#8e44ad;">心理・社会</span>
-        <span style="background:#e8f8f5; border-color:#16a085; border-style:dashed;">治療・援助</span>
-        <span style="background:#fff9c4; border-color:#f39c12;">看護問題</span>
-      </div>
+<details class="step">
+<summary>STEP(2)〜(6) 書き方の流れ</summary>
+<ol>
+<li><b>STEP(2) 配置を決める：</b>中央やや上＝患者の基本情報、左上＝社会面、右上＝心理面、下半分＝身体面（病態）。A3横置きのイメージです。</li>
+<li><b>STEP(3) 骨組み：</b>疾患名 →「なぜ発症したか（機序）」→「それはなぜか（背景・生活）」。患者からいきなり疾患へつながず、個別性のストーリーを経由させます。</li>
+<li><b>STEP(4) 病態の肉付け：</b>疾患から症状まで一般的なメカニズムを一本道でつなぎ、間に中間ステップを挟みます（例：水分摂取不足 → 体内水分量の減少 → 脱水）。治療・ケアは対象のマスへ太矢印で向けます。</li>
+<li><b>STEP(5) 社会・心理面：</b>合言葉は「だからどうなる？」。マスを置いただけで終わらせず、気持ちの変化までつなぎ、最後に病態エリアともつなぎます。</li>
+<li><b>STEP(6) 看護問題を決める：</b>矢印が集まるマス＝看護問題。数は3〜6個、優先順位はマズローに基づき ①生命に直結 ②今の苦痛 ③退院後の生活への影響 の順です。</li>
+</ol>
+</details>
 
-      <div id="diagram-area">
-        <p style="color:#888; margin-top:160px;">左側から14項目データを引用または貼り付けて描画してください。</p>
-      </div>
+<button id="generateBtn" class="btn-primary" onclick="generateDiagram()">✨ 関連図を自動描画する（AI）</button>
+<button class="btn-demo" onclick="renderDemo()">🎓 APIなしでデモ描画する（見本事例用）</button>
+<div id="status"></div>
 
-      <!-- iPad Safari長押し保存用エリア -->
-      <div id="image-preview-box">
-        <strong>📱 iPadでの保存方法：下の画像を長押し →「写真に保存」</strong><br>
-        <img id="png-output" alt="関連図PNG">
-      </div>
-    </div>
-  </div>
+<details>
+<summary>✏️ Mermaidコードを直接編集する（先生の添削・手直し用）</summary>
+<p class="small">AIの描画が崩れたときや、授業で一部だけ直したいときは、ここを編集して再描画できます。これが「描いて終わり」にしないための編集機能です。</p>
+<textarea id="mermaidCode" class="code" placeholder="生成後にここへコードが入ります"></textarea>
+<button class="btn-import" style="width:100%;margin-top:6px" onclick="renderFromCode()">🔄 編集したコードで再描画</button>
+</details>
+</div>
+
+<!-- 右 -->
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+<strong>患者中心 関連図</strong>
+<span class="toolbar-print" style="display:flex;gap:6px">
+<button class="btn-success" onclick="showSaveableImage()">📷 iPad保存用画像を表示</button>
+<button class="btn-secondary" onclick="downloadPNG()">⬇️ PNGダウンロード</button>
+<button class="btn-secondary" onclick="window.print()">🖨 印刷</button>
+</span>
+</div>
+
+<div class="legend">
+<span style="border-color:#d81b60;background:#fff0f5">● 患者本人（中心）</span>
+<span>━ 実線＝顕在的問題（今起きている）</span>
+<span style="border-style:dashed">- - 点線＝潜在的問題（今後のリスク）</span>
+<span>━━▶ 太矢印＝治療・ケア（対象へ向ける）</span>
+<span style="background:#fff9c4;border-color:#f39c12">＃番号付き枠＝看護問題</span>
+</div>
+<div class="legend">
+<span style="background:#f5f5f5">背景・既往</span>
+<span style="background:#ffe6e6">主疾患</span>
+<span style="background:#fff4e6">身体症状・機序</span>
+<span style="background:#e8f4f8">生活・社会面（左上）</span>
+<span style="background:#f3e8fd">心理面（右上）</span>
+<span style="background:#e8f8f5;border-style:dashed">治療・援助</span>
+<span style="background:#fff9c4">看護問題（3〜6個）</span>
+</div>
+
+<div id="diagram-area"><p style="color:#888;margin-top:180px">左側からデータを読み込み、「自動描画」または「デモ描画」を押してください。</p></div>
+
+<div id="image-preview-box">
+<strong>📱 iPadでの保存方法：下の画像を長押し →「写真に保存」</strong><br>
+<img id="png-output" alt="関連図PNG">
+</div>
+
+<details class="checklist" open>
+<summary>✅ 提出前セルフチェックリスト（看護roo!準拠）<span class="progress" id="checkProgress"></span></summary>
+<div id="checks">
+<label><input type="checkbox" class="chk">矢印はすべて「原因 → 結果」の向きになっている？</label>
+<label><input type="checkbox" class="chk">矢印でつながっていないマスは残っていない？</label>
+<label><input type="checkbox" class="chk">「患者」からいきなり症状につながず、背景・原因を経由している？</label>
+<label><input type="checkbox" class="chk">病態だけで、社会面・心理面がスカスカになっていない？</label>
+<label><input type="checkbox" class="chk">社会面・心理面のマスが「書いただけ」で止まらず、「だからどうなる？」がつながっている？</label>
+<label><input type="checkbox" class="chk">看護問題（#）は優先順位通りで、生命に関わるものが #1 になっている？</label>
+<label><input type="checkbox" class="chk">1つの看護問題に向かう矢印が1本だけになっていない？（複数の原因が集まっているか）</label>
+<label><input type="checkbox" class="chk">実線と点線を使い分けている？（今＝実線、予測・リスク＝点線）</label>
+<label><input type="checkbox" class="chk">マスとマスの間に中間ステップがあり、「根拠が足りない」と言われない流れになっている？</label>
+<label><input type="checkbox" class="chk">看護問題の数は3〜6個に収まっている？</label>
+</div>
+</details>
+</div>
+</div>
+<p class="small">※関連図にはさまざまな書き方があります。学校・指導者から指示がある場合はそちらに従ってください。本ツールは学習支援用で、生成結果は必ず内容を確認してから提出してください。</p>
 </div>
 
 <script>
-  mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{htmlLabels:true,curve:'basis'}});
+const SAMPLE = `A氏、50歳・男性、BMI 25
+診断名：細菌性肺炎
+既往歴：なし
+職業：IT関係（デスクワーク・出張多め）
+普段の睡眠：5時間程度
+喫煙歴：1日20本・20歳から
+飲酒：ビール500mL・週3回程度
+家族：妻・長男・長女（妻と同居） キーパーソン：妻
+趣味：サウナ・ゴルフ・食べ歩き
+現病歴：仕事多忙・出張後に体調悪化。発熱38.4〜39.5℃、脈拍98〜100回/分、湿性咳嗽、倦怠感、ふらつき。食欲低下（食事摂取量 数口〜1/2程度）。入院前から便秘傾向、出張後4日以上排便なし。水分摂取が少ない傾向。
+検査値：WBC 16,000、CRP 10.0、SpO2 92〜93% → 細菌性肺炎にて緊急入院
+治療：抗生物質点滴、アセリオ（解熱剤）、酸素投与2L/分、吸入（ベネトリン・ビソルボン）
+患者の様子：仕事への不安あり。妻への申し訳なさから相談しにくい様子。入院で睡眠不足も継続。「娘と同じ年の学生にお世話になるのは申し訳ない」と話している。`;
 
-  window.onload = () => {
-    const savedKey = localStorage.getItem('gemini_api_key');
-    if (savedKey) document.getElementById('apiKey').value = savedKey;
+const DEMO_CODE = `flowchart TD
+subgraph SOCIAL["社会面（左上）"]
+S1["IT企業勤務<br>デスクワーク・出張多め"]:::life
+S2["仕事が多忙"]:::life
+S3["睡眠時間 5時間<br>必要睡眠 7〜8時間"]:::life
+S4["妻・長男・長女<br>妻と同居"]:::life
+S1 --> S2 --> S3
+end
+subgraph PSYCHO["心理面（右上）"]
+P1["入院で仕事に穴があく"]:::psycho
+P2["職場・妻への申し訳なさ"]:::psycho
+P3["不安・ストレス"]:::psycho
+P1 --> P2 --> P3
+end
+PT(["患者本人<br>A氏 50歳 男性 BMI25<br>細菌性肺炎で緊急入院"]):::patient
+S3 --> M1["疲労の蓄積"]:::cause
+M1 --> M2["抵抗力・免疫力低下"]:::cause
+M2 --> M3["感染"]:::cause
+M3 --> D1["細菌性肺炎"]:::disease
+PT --> D1
+D1 --> D2["肺胞の炎症"]:::symptom
+D2 --> D3["ガス交換障害"]:::symptom
+D3 --> D4["低酸素血症<br>SpO2 92〜93%"]:::symptom
+D4 --> PR1["#1 呼吸困難感などの<br>苦痛がある"]:::problem
+D1 --> D5["発熱 38.4〜39.5℃<br>WBC 16000 / CRP 10.0"]:::symptom
+D5 --> D6["発汗・食欲低下<br>摂取 数口〜1/2"]:::symptom
+D6 -.-> R1["脱水のリスク"]:::risk
+R1 -.-> PR2["#2 水分・栄養摂取不足に<br>よる脱水の可能性がある"]:::problem
+D6 --> D7["活動量低下・便秘<br>4日以上排便なし"]:::symptom
+D7 --> PR3["#3 自立度低下により<br>清潔が保てない"]:::problem
+P3 --> PR4["#4 入院・自立度低下により<br>不安やストレスが生じている"]:::problem
+D4 --> PR4
+T1["抗生物質点滴"]:::treat ==> D1
+T2["酸素投与 2L/分"]:::treat ==> D4
+T3["アセリオ（解熱剤）"]:::treat ==> D5
+classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000
+classDef cause fill:#f5f5f5,stroke:#666,color:#000
+classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000
+classDef symptom fill:#fff4e6,stroke:#e67e22,color:#000
+classDef life fill:#e8f4f8,stroke:#2980b9,color:#000
+classDef psycho fill:#f3e8fd,stroke:#8e44ad,color:#000
+classDef treat fill:#e8f8f5,stroke:#16a085,stroke-dasharray:5 5,color:#000
+classDef risk fill:#ffffff,stroke:#999,stroke-dasharray:5 5,color:#000
+classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000`;
 
-    // 14koumokuからのデータがあれば通知
-    const sharedData = localStorage.getItem('shared_nursing_assessment');
-    if (sharedData) {
-      document.getElementById('status').textContent = '💡 14項目ツールの保存データが見つかりました。「📥 14項目ツールから引用」で読み込めます。';
-    }
-  };
+window.onload=()=>{
+const k=localStorage.getItem('gemini_api_key'); if(k) document.getElementById('apiKey').value=k;
+if(localStorage.getItem('shared_nursing_assessment')) document.getElementById('status').textContent='💡 14項目ツールの保存データが見つかりました。「📥 14項目ツールから引用」で読み込めます。';
+document.querySelectorAll('.chk').forEach(c=>c.addEventListener('change',updateProgress)); updateProgress();
+};
+function updateProgress(){const all=document.querySelectorAll('.chk');const done=[...all].filter(c=>c.checked).length;document.getElementById('checkProgress').textContent=` ― ${done} / ${all.length} 完了`;}
+function saveKey(){localStorage.setItem('gemini_api_key',document.getElementById('apiKey').value.trim());alert('APIキーを保存しました。');}
+function loadSample(){document.getElementById('patientInfo').value=SAMPLE;document.getElementById('status').textContent='✅ 見本事例（細菌性肺炎）を読み込みました。そのままデモ描画できます。';}
+function saveDraft(){localStorage.setItem('kanrenzu_draft',document.getElementById('patientInfo').value);alert('下書きをこのブラウザに保存しました。');}
+function loadDraft(){const d=localStorage.getItem('kanrenzu_draft');if(d){document.getElementById('patientInfo').value=d;}else alert('保存された下書きがありません。');}
+function importFrom14Koumoku(){
+const shared=localStorage.getItem('shared_nursing_assessment')||localStorage.getItem('henderson_14_data')||localStorage.getItem('assessment_output');
+if(shared){document.getElementById('patientInfo').value=shared;document.getElementById('status').textContent='✅ 14項目ツールのデータを引用しました！';}
+else alert('同じブラウザ内に14項目ツールの保存データが見つかりませんでした。\n出力テキストをコピーして「📋 貼り付け」を押してください。');
+}
+async function pasteFromClipboard(){try{const t=await navigator.clipboard.readText();document.getElementById('patientInfo').value=t;document.getElementById('status').textContent='📋 クリップボードから貼り付けました。';}catch(e){alert('ブラウザの権限により自動貼り付けできませんでした。入力欄をタップして手動でペーストしてください。');}}
+function clearText(){document.getElementById('patientInfo').value='';document.getElementById('status').textContent='';}
+async function renderMermaid(code){
+document.getElementById('mermaidCode').value=code;
+try{const {svg}=await mermaid.render('mermaid-svg-'+Date.now(),code);document.getElementById('diagram-area').innerHTML=svg;return true;}
+catch(err){document.getElementById('diagram-area').innerHTML='<p style="color:#c00;padding:20px">描画エラー：Mermaidの文法エラーの可能性があります。<br>左下の「Mermaidコードを直接編集する」を開いて修正し、再描画してください。</p>';document.getElementById('status').textContent='エラー: '+err.message;return false;}
+}
+async function renderDemo(){const ok=await renderMermaid(DEMO_CODE);if(ok)document.getElementById('status').textContent='✅ デモ描画が完了しました（APIキー不要）。見本事例の全体関連図です。';}
+async function renderFromCode(){const code=document.getElementById('mermaidCode').value.trim();if(!code)return alert('コードが空です。');const ok=await renderMermaid(code);if(ok)document.getElementById('status').textContent='✅ 再描画しました。';}
+async function generateDiagram(){
+const apiKey=document.getElementById('apiKey').value.trim();
+const info=document.getElementById('patientInfo').value.trim();
+const statusEl=document.getElementById('status');const btn=document.getElementById('generateBtn');
+if(!apiKey)return alert('右上にGemini APIキーを入力してください。APIがない場合は「デモ描画」をお試しください。');
+if(!info)return alert('患者情報または14項目のアセスメントを入力してください。');
+btn.disabled=true;statusEl.textContent='AIが関連図を構築中...（STEP2の配置・STEP3の骨組み・凡例ルールを適用しています）';
+document.getElementById('image-preview-box').style.display='none';
+const prompt=`あなたは看護教育の専門家です。以下の患者情報（ヘンダーソン14項目のアセスメント含む）をもとに、看護学生が全体像を理解できる「全体関連図」をMermaid記法（flowchart TD）のコードのみで出力してください。参考記事（看護roo! 関連図の書き方）のルールに厳密に従うこと。
 
-  function saveKey() {
-    localStorage.setItem('gemini_api_key', document.getElementById('apiKey').value.trim());
-    alert('APIキーを保存しました。');
-  }
 
-  // 14koumokuのlocalStorageデータを直接引用
-  function importFrom14Koumoku() {
-    // 複数の候補キーを確認（14koumoku側の実装に合わせて柔軟に取得）
-    const shared = localStorage.getItem('shared_nursing_assessment')
-                || localStorage.getItem('henderson_14_data')
-                || localStorage.getItem('assessment_output');
-
-    if (shared) {
-      document.getElementById('patientInfo').value = shared;
-      document.getElementById('status').textContent = '✅ 14項目ツールのデータを引用しました！';
-    } else {
-      alert('同じブラウザ内に14項目ツールの保存データが見つかりませんでした。\n14項目ツール側で出力したテキストをコピーして「📋 貼り付け」を押してください。');
-    }
-  }
-
-  async function pasteFromClipboard() {
-    try {
-      const text = await navigator.clipboard.readText();
-      document.getElementById('patientInfo').value = text;
-      document.getElementById('status').textContent = '📋 クリップボードから貼り付けました。';
-    } catch (e) {
-      alert('ブラウザの権限により自動貼り付けできませんでした。入力欄をタップして手動で「ペースト」してください。');
-    }
-  }
-
-  function clearText() {
-    document.getElementById('patientInfo').value = '';
-    document.getElementById('status').textContent = '';
-  }
-
-  async function generateDiagram() {
-    const apiKey = document.getElementById('apiKey').value.trim();
-    const info = document.getElementById('patientInfo').value.trim();
-    const statusEl = document.getElementById('status');
-    const btn = document.getElementById('generateBtn');
-
-    if (!apiKey) return alert('右上にGemini APIキーを入力してください。');
-    if (!info) return alert('患者情報または14項目のアセスメントを入力してください。');
-
-    btn.disabled = true;
-    statusEl.textContent = 'AIがヘンダーソン14項目の情報から患者中心の関連図を構築中...';
-    document.getElementById('image-preview-box').style.display = 'none';
-
-    const prompt = `あなたは看護教育の専門家です。以下の患者情報（ヘンダーソン14項目のアセスメント含む）をもとに、看護学生が全体像を理解できる「患者中心型の関連図」をMermaid記法（flowchart TD）のコードのみで出力してください。
-
-【厳守ルール】
-1. 出力は \`\`\`mermaid と \`\`\` で囲まれたコードブロックのみとし、解説文は一切書かないこと。
-2. 必ず以下のclassDefをそのまま使うこと：
-classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000,font-weight:bold
+1. 出力は \`\`\`mermaid と \`\`\` で囲まれたコードブロックのみ。解説文は一切書かない。
+2. 配置（STEP2）：subgraphを3つ作ること ― 社会面、心理面、病態。書式は必ず subgraph SOCIAL["社会面"] のように半角英字ID＋["日本語タイトル"] とする。患者本人ノード PT は subgraph の外に置き中心とする。社会面subgraphには :::life のノードだけ、心理面subgraphには :::psycho のノードだけを入れ、混在させない。
+3. 骨組み（STEP3）：患者からいきなり疾患・症状へつながない。生活背景→疲労・睡眠不足など→抵抗力低下→感染→疾患、という個別性のストーリーを経由させる。
+4. 病態の肉付け（STEP4）：疾患→機序→症状は中間ステップを必ず挟む（例：水分摂取不足→体内水分量の減少→脱水）。直接ジャンプさせない。
+5. 社会・心理面（STEP5）：マスを置いて終わりにせず「だからどうなる？」で気持ちの変化までつなぎ、病態エリアとも1本以上つなぐ。
+6. 看護問題（STEP6）：矢印が複数集まるマスを看護問題とし、数は3〜6個、書式は ["#1 〜"]:::problem 。番号を振る前に必ずマズロー順に並び替えること。呼吸・循環など生命に直結する問題を必ず #1 とし、便秘・清潔・睡眠などの問題を #1 にしてはならない。次が今の苦痛、最後が退院後の生活への影響の順。
+6b. 用語は看護学生が理解できる平易で正確な日本語とし、実在しない病名・造語（例：造語的な障害名）を作らない。
+7. 凡例の使い分け：今起きている因果は実線 --> 、今後のリスク・潜在的問題へは点線 -.-> とし、そのノードは:::risk を使う。治療・ケアは対象の症状・疾患マスへ太矢印 ==> で向け、ノードは:::treat を使う。
+8. 必ず以下のclassDefをそのまま使うこと：
+classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000
 classDef cause fill:#f5f5f5,stroke:#666,stroke-width:1px,color:#000
 classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000
 classDef symptom fill:#fff4e6,stroke:#e67e22,stroke-width:1.5px,color:#000
 classDef life fill:#e8f4f8,stroke:#2980b9,stroke-width:1.5px,color:#000
 classDef psycho fill:#f3e8fd,stroke:#8e44ad,stroke-width:1.5px,color:#000
 classDef treat fill:#e8f8f5,stroke:#16a085,stroke-width:1px,stroke-dasharray: 5 5,color:#000
-classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:2px,color:#000
+classDef risk fill:#ffffff,stroke:#999,stroke-width:1px,stroke-dasharray: 5 5,color:#000
+classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000
+9. 中心ノードは PT(["患者本人<br>年齢・性別・背景・本人の思い"]):::patient とし、テキストは必ず「患者本人」から始めること。ノード内テキストは必ずダブルクォーテーションで囲み、改行は <br> を使う。括弧・シャープ・コロンなど記号はテキスト内に直接書かない（# は看護問題の先頭のみ可）。
 
-3. 中心に患者本人ノード PT(("【患者本人】<br>年齢・性別・背景・本人の思い")):::patient を配置し、既往歴・誘因からPTへ矢印をつなぎ、PTから「身体面」「生活面（14項目の未充足領域）」「心理・社会面」の3方向へ太矢印(==>)で展開すること。
-4. 疾患→機序→症状→14項目の生活支障・心理への影響→看護問題(["① 〜"]):::problem へ因果関係をつなぐこと。治療・援助は点線矢印(-.->)でつなぐこと。
-5. ノード内のテキストは必ずダブルクォーテーション "" で囲み、改行は <br> を使うこと。
 
-【入力データ】
 ${info}`;
-
-    try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2 }
-        })
-      });
-
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message);
-
-      const rawText = data.candidates[0].content.parts[0].text;
-      const mermaidCode = rawText.replace(/```mermaid/g, '').replace(/```/g, '').trim();
-
-      const diagramArea = document.getElementById('diagram-area');
-      const { svg } = await mermaid.render('mermaid-svg-' + Date.now(), mermaidCode);
-      diagramArea.innerHTML = svg;
-      statusEl.textContent = '✅ 関連図の描画が完了しました！';
-    } catch (err) {
-      statusEl.textContent = 'エラー: ' + err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  // iPadのSafariでも確実に長押し保存できるPNG画像生成
-  function showSaveableImage() {
-    const svgEl = document.querySelector('#diagram-area svg');
-    if (!svgEl) return alert('先に関連図を描画してください。');
-
-    const svgData = new XMLSerializer().serializeToString(svgEl);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-
-    const bbox = svgEl.getBoundingClientRect();
-    const scale = 2;
-    canvas.width = bbox.width * scale;
-    canvas.height = bbox.height * scale;
-
-    img.onload = () => {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      document.getElementById('png-output').src = canvas.toDataURL('image/png');
-      document.getElementById('image-preview-box').style.display = 'block';
-      document.getElementById('image-preview-box').scrollIntoView({ behavior: 'smooth' });
-    };
-    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-  }
+try{
+const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}})});
+const data=await res.json(); if(data.error)throw new Error(data.error.message);
+const raw=data.candidates[0].content.parts[0].text;
+const code=raw.replace(/```mermaid/g,'').replace(/```/g,'').trim();
+const ok=await renderMermaid(code);
+if(ok)statusEl.textContent='✅ 関連図の描画が完了しました！右下のセルフチェックリストで提出前確認をしてください。';
+}catch(err){statusEl.textContent='エラー: '+err.message;}
+finally{btn.disabled=false;}
+}
+function getPNGDataURL(){
+const svgEl=document.querySelector('#diagram-area svg'); if(!svgEl)return null;
+const svgData=new XMLSerializer().serializeToString(svgEl);
+const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const img=new Image();
+const bbox=svgEl.getBoundingClientRect();const scale=2;canvas.width=bbox.width*scale;canvas.height=bbox.height*scale;
+return new Promise(resolve=>{img.onload=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/png'));};img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svgData)));});
+}
+async function showSaveableImage(){const url=await getPNGDataURL();if(!url)return alert('先に関連図を描画してください。');document.getElementById('png-output').src=url;const box=document.getElementById('image-preview-box');box.style.display='block';box.scrollIntoView({behavior:'smooth'});}
+async function downloadPNG(){const url=await getPNGDataURL();if(!url)return alert('先に関連図を描画してください。');const a=document.createElement('a');a.href=url;a.download='kanrenzu.png';a.click();}
 </script>
-
 </body>
 </html>
+
