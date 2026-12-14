@@ -3,497 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ヘンダーソン アセスメント支援ツール</title>
+<title>看護過程 関連図メーカー v2.8（14項目連携・患者中心モデル・自由編集）</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3/dist/cytoscape.min.js"></script>
 <style>
-/* AI Settings Panel */
-.ai-settings-bar {
-  background: #0d2218;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  padding: 10px 32px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.ai-settings-bar label {
-  font-size: 12px;
-  color: rgba(255,255,255,0.6);
-  white-space: nowrap;
-}
-.ai-select {
-  padding: 6px 12px;
-  background: #1a4030;
-  border: 1px solid rgba(255,255,255,0.25);
-  border-radius: 8px;
-  color: #fff;
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 12px;
-  cursor: pointer;
-  appearance: auto;
-}
-.ai-select option {
-  background: #1a3a2e;
-  color: #fff;
-}
-.ai-select:focus { outline: none; border-color: rgba(255,255,255,0.5); }
-.ai-key-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 200px;
-}
-.ai-key-input {
-  flex: 1;
-  padding: 6px 10px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 8px;
-  color: #fff;
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 12px;
-}
-.ai-key-input::placeholder { color: rgba(255,255,255,0.3); }
-.ai-key-input:focus { outline: none; border-color: rgba(255,255,255,0.5); }
-.ai-key-toggle {
-  padding: 5px 10px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 8px;
-  color: rgba(255,255,255,0.6);
-  font-size: 11px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ai-key-toggle:hover { background: rgba(255,255,255,0.15); }
-.ai-status {
-  font-size: 11px;
-  color: rgba(255,255,255,0.5);
-  white-space: nowrap;
-}
-.ai-status.ok { color: #52b89a; }
-.ai-status.error { color: #f08070; }
-.ai-test-btn {
-  padding: 6px 14px;
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 8px;
-  color: #fff;
-  font-family: "Noto Sans JP", sans-serif;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-.ai-test-btn:hover { background: rgba(255,255,255,0.22); }
-.ai-test-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg: #f5f3ef;
-  --surface: #ffffff;
-  --surface2: #f9f8f5;
-  --border: #e2ddd6;
-  --border2: #cec9bf;
-  --text: #1c1a17;
-  --text2: #5a5650;
-  --text3: #9a948c;
-  --teal: #0d7a5f;
-  --teal-light: #e6f5f0;
-  --teal-mid: #52b89a;
-  --amber: #b5640a;
-  --amber-light: #fef3e2;
-  --red: #b53020;
-  --red-light: #fdecea;
-  --green: #1a6b3a;
-  --green-light: #e8f5ee;
-  --gray-light: #f0ede8;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --shadow: 0 2px 8px rgba(0,0,0,0.06);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
-}
-
-body {
-  font-family: 'Noto Sans JP', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-
-/* ── Results section label ── */
-.results-section-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text3);
-  margin-bottom: 10px;
-}
-
-/* ── Compact OK items list ── */
-.ok-items-list {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.ok-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  border-left: 3px solid transparent;
-  flex-wrap: wrap;
-}
-.ok-item:last-child { border-bottom: none; }
-.ok-item.status-fulfilled { border-left-color: #2a9a5c; }
-.ok-item.status-unknown   { border-left-color: #cec9bf; }
-.ok-num {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: var(--gray-light);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700;
-  color: var(--text3);
-  flex-shrink: 0;
-}
-.ok-item.status-fulfilled .ok-num { background: var(--green-light); color: var(--green); }
-.ok-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  flex: 1;
-  min-width: 120px;
-}
-.ok-status-label { flex-shrink: 0; font-size: 11px; }
-.ok-summary {
-  font-size: 12px;
-  color: var(--text3);
-  flex: 2;
-  min-width: 160px;
-}
-
-/* ── Header ── */
-.app-header {
-  background: var(--navy, #1e2d3d);
-  background: linear-gradient(135deg, #1a3a2e 0%, #0d2218 100%);
-  color: #fff;
-  padding: 28px 32px 24px;
-  border-bottom: 3px solid var(--teal);
-}
-.app-header h1 {
-  font-family: 'Noto Serif JP', serif;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-}
-.app-header p {
-  font-size: 13px;
-  color: rgba(255,255,255,0.65);
-  font-weight: 300;
-}
-
-/* ── Layout ── */
-.container { max-width: 960px; margin: 0 auto; padding: 28px 20px; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-@media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
-
-/* ── Section card ── */
-.section-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow);
-  margin-bottom: 20px;
-}
-.section-title {
-  font-family: 'Noto Serif JP', serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--teal);
-  margin-bottom: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.section-title .icon {
-  width: 22px; height: 22px;
-  background: var(--teal-light);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px;
-  color: var(--teal);
-  flex-shrink: 0;
-}
-
-/* ── Form elements ── */
-.form-group { margin-bottom: 14px; }
-.form-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text2);
-  margin-bottom: 5px;
-  letter-spacing: 0.02em;
-}
-.form-input, .form-textarea, .form-select {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--border2);
-  border-radius: var(--radius);
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--surface);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.form-input:focus, .form-textarea:focus, .form-select:focus {
-  outline: none;
-  border-color: var(--teal-mid);
-  box-shadow: 0 0 0 3px rgba(13,122,95,0.10);
-}
-.form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
-.form-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a948c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
-
-.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 480px) { .input-row { grid-template-columns: 1fr; } }
-
-/* ── Analyze button ── */
-.btn-analyze {
-  width: 100%;
-  padding: 14px;
-  background: linear-gradient(135deg, #0d7a5f, #0a5c47);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-lg);
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  letter-spacing: 0.04em;
-  transition: opacity 0.2s, transform 0.1s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 28px;
-}
-.btn-analyze:hover { opacity: 0.92; }
-.btn-analyze:active { transform: scale(0.99); }
-.btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-icon { font-size: 18px; }
-
-/* ── Loading ── */
-.loading {
-  display: none;
-  text-align: center;
-  padding: 40px;
-  color: var(--text3);
-}
-.loading.active { display: block; }
-.spinner {
-  width: 36px; height: 36px;
-  border: 3px solid var(--border);
-  border-top-color: var(--teal);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin: 0 auto 16px;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── Results ── */
-.results { display: none; }
-.results.active { display: block; }
-
-.results-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.results-title {
-  font-family: 'Noto Serif JP', serif;
-  font-size: 18px;
-  font-weight: 600;
-}
-.summary-badges {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.badge {
-  padding: 4px 12px;
-  border-radius: 100px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.badge-fulfilled { background: var(--green-light); color: var(--green); }
-.badge-partial { background: var(--amber-light); color: var(--amber); }
-.badge-unfulfilled { background: var(--red-light); color: var(--red); }
-.badge-unknown { background: var(--gray-light); color: var(--text3); }
-
-/* ── Item cards ── */
-.items-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.item-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: box-shadow 0.2s;
-}
-.item-card:hover { box-shadow: var(--shadow-lg); }
-
-.item-header {
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  user-select: none;
-}
-.item-number {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.status-fulfilled .item-number { background: var(--green-light); color: var(--green); }
-.status-partial .item-number { background: var(--amber-light); color: var(--amber); }
-.status-unfulfilled .item-number { background: var(--red-light); color: var(--red); }
-.status-unknown .item-number { background: var(--gray-light); color: var(--text3); }
-
-.item-title-wrap { flex: 1; }
-.item-need-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  line-height: 1.4;
-}
-.status-label {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 500;
-  margin-top: 3px;
-}
-.status-fulfilled .status-label { background: var(--green-light); color: var(--green); }
-.status-partial .status-label { background: var(--amber-light); color: var(--amber); }
-.status-unfulfilled .status-label { background: var(--red-light); color: var(--red); }
-.status-unknown .status-label { background: var(--gray-light); color: var(--text3); }
-
-.item-chevron {
-  color: var(--text3);
-  font-size: 12px;
-  transition: transform 0.2s;
-}
-.item-card.open .item-chevron { transform: rotate(180deg); }
-
-/* Left border accent */
-.status-fulfilled { border-left: 4px solid #2a9a5c; }
-.status-partial { border-left: 4px solid #c97a1a; }
-.status-unfulfilled { border-left: 4px solid #c03a2a; }
-.status-unknown { border-left: 4px solid #cec9bf; }
-
-.item-body {
-  display: none;
-  padding: 0 18px 18px;
-  border-top: 1px solid var(--border);
-}
-.item-card.open .item-body { display: block; }
-
-.analysis-section { margin-top: 14px; }
-.analysis-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter---spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text3);
-  margin-bottom: 6px;
-}
-.analysis-text {
-  font-size: 13px;
-  color: var(--text2);
-  line-height: 1.8;
-}
-.evidence-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.chip {
-  padding: 3px 10px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  font-size: 11px;
-  color: var(--text2);
-}
-
-/* ── Alert info box ── */
-.alert-box {
-  background: var(--amber-light);
-  border: 1px solid #f0c070;
-  border-radius: var(--radius);
-  padding: 12px 16px;
-  font-size: 12px;
-  color: #7a4a08;
-  margin-bottom: 20px;
-  line-height: 1.7;
-}
-
-/* ── Footer ── */
-.app-footer {
-  text-align: center;
-  padding: 24px;
-  color: var(--text3);
-  font-size: 12px;
-  border-top: 1px solid var(--border);
-  margin-top: 20px;
-}
-
-/* ── Tabs ── */
-.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
-.tab-btn {
-  padding: 10px 20px;
-  border: none;
-  background: none;
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text3);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  transition: color 0.15s, border-color 0.15s;
-}
-.tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
-.tab-pane { display: none; }
-.tab-pane.active { display: block; }
+:root{--primary:#d81b60;--accent:#0288d1;--bg:#f8f9fa;--card:#fff;--border:#dee2e6}
+*{box-sizing:border-box}
+body{font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:var(--bg);color:#333;margin:0;padding:16px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--primary)}
+h1{font-size:1.25rem;margin:0;color:var(--primary)}
+h2{font-size:1rem;margin:14px 0 6px}
+.api-box{display:flex;gap:6px;align-items:center;font-size:.85rem;flex-wrap:wrap}
+.api-box input{padding:6px 10px;border:1px solid var(--border);border-radius:4px;width:210px}
+.grid{display:grid;grid-template-columns:440px 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;box-shadow:0 2px 4px rgba(0,0,0,.04)}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+textarea{width:100%;height:340px;padding:10px;border:1px solid var(--border);border-radius:6px;font-size:.9rem;resize:vertical}
+textarea.code{height:220px;font-family:monospace;font-size:.78rem}
+button{padding:8px 12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:.85rem}
+button:disabled{opacity:.5}
+.btn-primary{background:var(--primary);color:#fff;width:100%;padding:12px;font-size:1rem;margin-top:10px}
+.btn-import{background:var(--accent);color:#fff}
+.btn-secondary{background:#6c757d;color:#fff}
+.btn-success{background:#16a085;color:#fff}
+.btn-demo{background:#8e44ad;color:#fff;width:100%;padding:10px;margin-top:8px}
+.btn-outline{background:#fff;border:1px solid var(--border);color:#333}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem;margin-bottom:10px;padding:8px;background:#f1f3f5;border-radius:6px}
+.legend span{padding:2px 8px;border-radius:4px;border:1px solid #ccc;background:#fff}
+#diagram-area{min-height:520px;overflow:auto;border:1px dashed var(--border);border-radius:6px;padding:12px;background:#fff;text-align:center}
+#image-preview-box{display:none;margin-top:12px;padding:12px;background:#fff3cd;border:1px solid #ffeeba;border-radius:6px;text-align:center}
+#image-preview-box img{max-width:100%;border:1px solid #ccc;margin-top:8px}
+#status{margin-top:8px;font-size:.85rem;color:var(--primary);font-weight:bold;white-space:pre-wrap}
+details{border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-top:8px;background:#fff}
+summary{font-weight:bold;cursor:pointer;font-size:.9rem}
+.step p,.step li{font-size:.85rem}
+.checklist label{display:block;font-size:.85rem;padding:4px 0;cursor:pointer}
+.checklist input{margin-right:6px}
+.kw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kw div{background:#f8f9fa;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:.8rem}
+.badge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:.72rem;color:#fff}
+.b1{background:#cc0000}.b2{background:#e67e22}.b3{background:#2980b9}.b4{background:#8e44ad}
+.small{font-size:.8rem;color:#666}
+.progress{font-size:.85rem;font-weight:bold;color:var(--accent)}
+@media print{header,.left-panel,.toolbar-print{display:none!important}.grid{grid-template-columns:1fr}body{padding:0}}
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -503,7 +57,7 @@ body {
 :root {
   --series-primary: #0d7a5f;
   --series-primary-dark: #0a5c47;
-  --series-accent: #0d7a5f;
+  --series-accent: #8e44ad;
   --series-bg: #f4f7f5;
   --series-card: #ffffff;
   --series-text: #22302a;
@@ -542,817 +96,653 @@ h1, h2, h3 { color: var(--series-primary-dark); }
 </style>
 </head>
 <body>
-<header class="series-header"><div class="series-brand">🩺 看護実習サポート</div><nav class="series-nav"><a class="series-nav-link active" href="https://masayukiosato-ops.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/kanrenzu/">関連図</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/matome/">まとめ</a></nav></header>
-
-
-<header class="app-header">
-  <h1>ヘンダーソン 14項目 アセスメント支援ツール</h1>
-  <p>患者情報を入力するだけで、基本的欲求の充足状況をAIが分析します</p>
-</header>
-
-<!-- AI Settings Bar -->
-<div class="ai-settings-bar">
-  <label>使用するAI</label>
-  <select class="ai-select" id="aiProvider" onchange="onProviderChange()">
-    <option value="gemini" selected>Gemini 2.5 Flash (Google・推奨)</option>
-    <option value="claude">Claude (Anthropic)</option>
-    <option value="openai">GPT-4o (OpenAI)</option>
-  </select>
-  <div class="ai-key-wrap">
-    <label>APIキー</label>
-    <input class="ai-key-input" id="apiKeyInput" type="password" placeholder="APIキーを入力してください" oninput="onKeyInput()">
-    <button class="ai-key-toggle" onclick="toggleKeyVisibility()">表示</button>
-  </div>
-  <button class="ai-test-btn" id="testBtn" onclick="testConnection()">接続テスト</button>
-  <span class="ai-status" id="aiStatus">キー未設定</span>
-</div>
+<header class="series-header"><div class="series-brand">🩺 看護実習サポート</div><nav class="series-nav"><a class="series-nav-link" href="https://masayukiosato-ops.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link active" href="https://masayukiosato-ops.github.io/kanrenzu/">関連図</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/matome/">まとめ</a></nav></header>
 
 <div class="container">
+<header>
+<h1>🩺 患者中心型 関連図メーカー v2.8（14項目連携・自由編集版）</h1>
+<div class="api-box">
+<label>Gemini APIキー</label>
+<input type="password" id="apiKey" placeholder="AIzaSy...">
+<button class="btn-secondary" onclick="saveKey()">保存</button>
+</div>
+</header>
+<p class="small">参考：看護roo!「関連図の書き方」の STEP(1)〜(6)・凡例・セルフチェックリストに沿って改修した完成版です。APIキーがなくても「デモ描画」で見本を確認できます。</p>
 
-  <!-- Input form -->
-  <div id="inputSection">
-    <div class="section-card">
-      <div class="section-title">
-        <span class="icon">①</span>基本情報
-      </div>
-      <div class="input-row">
-        <div class="form-group">
-          <label class="form-label">年齢・性別</label>
-          <input class="form-input" id="age_sex" placeholder="例：72歳 女性" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label">診断名・主疾患</label>
-          <input class="form-input" id="diagnosis" placeholder="例：2型糖尿病、右大腿骨頸部骨折" type="text">
-        </div>
-      </div>
-      <div class="input-row">
-        <div class="form-group">
-          <label class="form-label">入院目的・治療内容</label>
-          <input class="form-input" id="treatment" placeholder="例：血糖コントロール、手術後リハビリ" type="text">
-        </div>
-        <div class="form-group">
-          <label class="form-label">入院日数・術後日数など</label>
-          <input class="form-input" id="hospital_days" placeholder="例：術後3日目" type="text">
-        </div>
-      </div>
-    </div>
+<div class="grid">
+<!-- 左 -->
+<div class="panel left-panel">
+<div class="toolbar">
+<button class="btn-import" onclick="importFrom14Koumoku()">📥 14項目ツールから引用</button>
+<button class="btn-import" style="background:#5b8c5a" onclick="importFromNurseTecho()">📔 ナース手帖から引用</button>
+<button class="btn-secondary" onclick="pasteFromClipboard()">📋 貼り付け</button>
+<button class="btn-secondary" onclick="clearText()">クリア</button>
+</div>
+<div class="toolbar">
+<button class="btn-outline" onclick="loadSample()">📝 見本事例を読み込む（細菌性肺炎）</button>
+<button class="btn-outline" onclick="saveDraft()">💾 下書き保存</button>
+<button class="btn-outline" onclick="loadDraft()">📂 下書き復元</button>
+</div>
+<textarea id="patientInfo" placeholder="14項目ツールから引用するか、アセスメントデータを貼り付けてください。迷ったら、まず『見本事例を読み込む』で練習できます。"></textarea>
 
-    <div class="section-card">
-      <div class="section-title">
-        <span class="icon">②</span>入院前の生活状況
-      </div>
-      <div class="form-group">
-        <label class="form-label">ADL・日常生活の自立度</label>
-        <textarea class="form-textarea" id="pre_adl" placeholder="例：独居、買い物・炊事は自立。階段は手すりを使用。杖なし歩行可能。"></textarea>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">食事・栄養・水分</label>
-          <textarea class="form-textarea" id="pre_nutrition" style="min-height:70px" placeholder="例：3食摂取、食欲良好。間食多い。水分は1日約1L。BMI 27。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">排泄状況</label>
-          <textarea class="form-textarea" id="pre_elimination" style="min-height:70px" placeholder="例：便秘傾向（3日に1回）、排尿自立、夜間1回トイレ。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">睡眠・休息</label>
-          <textarea class="form-textarea" id="pre_sleep" style="min-height:70px" placeholder="例：7〜8時間。入眠困難はなし。疲れやすさを感じることがある。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">仕事・役割・趣味</label>
-          <textarea class="form-textarea" id="pre_role" style="min-height:70px" placeholder="例：主婦。家事全般担当。趣味は園芸。地域の老人会に参加。"></textarea>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">既往歴・服薬・その他特記事項</label>
-        <textarea class="form-textarea" id="pre_other" placeholder="例：高血圧（降圧剤内服中）、白内障術後。喫煙なし。飲酒なし。"></textarea>
-      </div>
-    </div>
+<details class="step" open>
+<summary>STEP(1) キーワードを拾う ― 4つの視点</summary>
+<p>記録・カルテ・アセスメントシートから、迷ったら全部拾うのが原則です。医療用語だけでなく生活や気持ちの言葉もそのまま拾ってください。</p>
+<div class="kw">
+<div><span class="badge b1">①</span> <b>病気・診断名</b><br>例：細菌性肺炎、高血圧</div>
+<div><span class="badge b2">②</span> <b>症状・検査値・現病歴・既往歴</b><br>例：発熱、咳嗽、SpO2 92〜93%（異常値を拾う）</div>
+<div><span class="badge b3">③</span> <b>生活・仕事・環境</b><br>例：IT企業勤務、睡眠5時間、妻と同居</div>
+<div><span class="badge b4">④</span> <b>気持ち・感情</b><br>例：申し訳なさ、不安、ストレス</div>
+</div>
+</details>
 
-    <div class="section-card">
-      <div class="section-title">
-        <span class="icon">③</span>入院後の状態
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">バイタルサイン・検査データ</label>
-          <textarea class="form-textarea" id="vitals" placeholder="例：体温37.2℃、SpO2 95%（room air）、BP 148/90、HbA1c 8.4%、Hb 10.2g/dL"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">呼吸・循環状態</label>
-          <textarea class="form-textarea" id="resp_circ" placeholder="例：呼吸数18回/分、咳嗽・痰なし、労作時に軽度息切れあり。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">食事・栄養（入院後）</label>
-          <textarea class="form-textarea" id="post_nutrition" placeholder="例：術後流動食から粥食へ。摂取量6割程度。食欲低下。嚥下問題なし。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">排泄（入院後）</label>
-          <textarea class="form-textarea" id="post_elimination" placeholder="例：尿道カテーテル留置中。排便は術後2日目まで認めず。腹部膨満感あり。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">運動・姿勢・安全</label>
-          <textarea class="form-textarea" id="mobility" placeholder="例：術後安静指示。端座位可能。歩行はリハビリ開始前。転倒リスク高い。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">睡眠・疼痛・不安</label>
-          <textarea class="form-textarea" id="post_sleep_pain" placeholder="例：術後疼痛NRS4/10。睡眠薬使用。夜間何度も目覚める。手術への不安を訴える。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">清潔・皮膚状態</label>
-          <textarea class="form-textarea" id="hygiene" placeholder="例：清拭実施。仙骨部に発赤あり（ステージⅠ）。口腔ケア自立。義歯なし。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">コミュニケーション・精神状態</label>
-          <textarea class="form-textarea" id="communication" placeholder="例：意識清明。日本語のみ。家族に心配をかけたくないと話している。閉鎖的な印象。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">衣類の着脱</label>
-          <textarea class="form-textarea" id="clothing" placeholder="例：着替えは自立。術後は前開きの衣類が必要。靴下の着脱に介助を要する。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">体温調節・環境調整</label>
-          <textarea class="form-textarea" id="thermoreg" placeholder="例：寒がりで掛け物を追加。室温調整は看護師に依頼。発熱時はクーリング実施。"></textarea>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="form-group">
-          <label class="form-label">信仰・価値観・大切にしていること</label>
-          <textarea class="form-textarea" id="belief" placeholder="例：特定の信仰なし。家族との時間を大切にしている。宗教上の食事制限なし。"></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">遊び・レクリエーション・気分転換</label>
-          <textarea class="form-textarea" id="recreation" placeholder="例：入院前は園芸と散歩が日課。入院後はテレビのみで気分転換が不足。"></textarea>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">学習・病気への理解・知りたいこと</label>
-        <textarea class="form-textarea" id="learning" placeholder="例：病気の説明は理解している様子。退院後の食事管理について知りたいと話している。"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">その他（信仰・社会的背景・家族サポートなど）</label>
-        <textarea class="form-textarea" id="other_info" placeholder="例：夫と2人暮らし。長女が週2回訪問。宗教的制限なし。経済的問題なし。"></textarea>
-      </div>
-    </div>
+<details class="step">
+<summary>STEP(2)〜(6) 書き方の流れ</summary>
+<ol>
+<li><b>STEP(2) 配置を決める：</b>中央やや上＝患者の基本情報、左上＝社会面、右上＝心理面、下半分＝身体面（病態）。A3横置きのイメージです。</li>
+<li><b>STEP(3) 骨組み：</b>疾患名 →「なぜ発症したか（機序）」→「それはなぜか（背景・生活）」。患者からいきなり疾患へつながず、個別性のストーリーを経由させます。</li>
+<li><b>STEP(4) 病態の肉付け：</b>疾患から症状まで一般的なメカニズムを一本道でつなぎ、間に中間ステップを挟みます（例：水分摂取不足 → 体内水分量の減少 → 脱水）。治療・ケアは対象のマスへ太矢印で向けます。</li>
+<li><b>STEP(5) 社会・心理面：</b>合言葉は「だからどうなる？」。マスを置いただけで終わらせず、気持ちの変化までつなぎ、最後に病態エリアともつなぎます。</li>
+<li><b>STEP(6) 看護問題を決める：</b>矢印が集まるマス＝看護問題。数は3〜6個、優先順位はマズローに基づき ①生命に直結 ②今の苦痛 ③退院後の生活への影響 の順です。</li>
+</ol>
+</details>
 
-    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
-      <span class="btn-icon">✦</span>
-      14項目の充足状況を分析する
-    </button>
-  </div>
+<button id="generateBtn" class="btn-primary" onclick="generateDiagram()">✨ 関連図を自動描画する（AI）</button>
+<button class="btn-demo" onclick="renderDemo()">🎓 APIなしでデモ描画する（見本事例用）</button>
+<div id="status"></div>
 
-  <!-- Loading -->
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    <p>ヘンダーソンの14項目を分析中...</p>
-    <p style="font-size:12px;color:var(--text3);margin-top:6px">患者情報をもとに充足・未充足を判定しています</p>
-  </div>
-
-  <!-- Results -->
-  <div class="results" id="results">
-    <div class="results-header">
-      <div class="results-title">アセスメント結果</div>
-      <div class="summary-badges" id="summaryBadges"></div>
-    </div>
-
-    <div class="alert-box">
-      ⚠️ このツールはアセスメント学習の補助を目的としています。AI による分析は入力情報に基づく参考値です。実際の看護記録・臨床判断は必ず指導者・担当看護師の確認のもとで行ってください。
-    </div>
-
-    <div class="items-grid" id="itemsGrid"></div>
-
-    <div style="text-align:center; margin-top: 24px;">
-      <button onclick="resetForm()" style="padding:10px 28px;background:none;border:1px solid var(--border2);border-radius:var(--radius);font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--text2);cursor:pointer;">
-        ← 入力画面に戻る
-      </button>
-    </div>
-  </div>
-
+<details>
+<summary>✏️ Mermaidコードを直接編集する（先生の添削・手直し用）</summary>
+<p class="small">AIの描画が崩れたときや、授業で一部だけ直したいときは、ここを編集して再描画できます。これが「描いて終わり」にしないための編集機能です。</p>
+<textarea id="mermaidCode" class="code" placeholder="生成後にここへコードが入ります"></textarea>
+<button class="btn-import" style="width:100%;margin-top:6px" onclick="renderFromCode()">🔄 編集したコードで再描画</button>
+</details>
 </div>
 
-<footer class="app-footer">
-  ヘンダーソン看護論 14の基本的欲求に基づくアセスメント支援ツール &nbsp;|&nbsp; 看護学習用
-</footer>
+<!-- 右 -->
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+<strong>患者中心 関連図</strong>
+<span class="toolbar-print" style="display:flex;gap:6px">
+<button class="btn-success" onclick="showSaveableImage()">📷 iPad保存用画像を表示</button>
+<button class="btn-secondary" onclick="downloadPNG()">⬇️ 高画質PNG</button>
+<button class="btn-secondary" onclick="downloadSVG()">⬇️ SVG（拡大しても潰れない）</button>
+<button class="btn-secondary" onclick="window.print()">🖨 印刷</button>
+</span>
+</div>
+
+<div class="legend">
+<span style="border-color:#d81b60;background:#fff0f5">● 患者本人（中心）</span>
+<span>━ 実線＝顕在的問題（今起きている）</span>
+<span style="border-style:dashed">- - 点線＝潜在的問題（今後のリスク）</span>
+<span>━━▶ 太矢印＝治療・ケア（対象へ向ける）</span>
+<span>― 線（矢印なし）＝患者本人とのつながり・その人の背景</span>
+<span style="background:#fff9c4;border-color:#f39c12">＃番号付き枠＝看護問題</span>
+</div>
+<div class="legend">
+<span style="background:#f5f5f5">背景・既往</span>
+<span style="background:#ffe6e6">主疾患</span>
+<span style="background:#fff4e6">身体症状・機序</span>
+<span style="background:#e8f4f8">生活・社会面（左上）</span>
+<span style="background:#f3e8fd">心理面（右上）</span>
+<span style="background:#e8f8f5;border-style:dashed">治療・援助</span>
+<span style="background:#fff9c4">看護問題（3〜6個）</span>
+</div>
+
+<div class="toolbar-print" style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+<span class="small">図の表示:</span>
+<button class="btn-outline" onclick="setZoom('fit')">画面に合わせる</button>
+<button class="btn-outline" onclick="setZoom('actual')">実寸（文字サイズ優先）</button>
+<button class="btn-outline" onclick="zoomStep(0.25)">＋ 拡大</button>
+<button class="btn-outline" onclick="zoomStep(-0.25)">－ 縮小</button>
+</div>
+<div id="diagram-area"><p style="color:#888;margin-top:180px">左側からデータを読み込み、「自動描画」または「デモ描画」を押してください。</p></div>
+
+<div id="image-preview-box">
+<strong>📱 iPadでの保存方法：下の画像を長押し →「写真に保存」</strong><br>
+<img id="png-output" alt="関連図PNG">
+</div>
+
+<details class="checklist" open>
+<summary>✅ 提出前セルフチェックリスト（看護roo!準拠）<span class="progress" id="checkProgress"></span></summary>
+<div id="checks">
+<label><input type="checkbox" class="chk">矢印はすべて「原因 → 結果」の向きになっている？</label>
+<label><input type="checkbox" class="chk">矢印でつながっていないマスは残っていない？</label>
+<label><input type="checkbox" class="chk">「患者」からいきなり症状につながず、背景・原因を経由している？</label>
+<label><input type="checkbox" class="chk">病態だけで、社会面・心理面がスカスカになっていない？</label>
+<label><input type="checkbox" class="chk">社会面・心理面のマスが「書いただけ」で止まらず、「だからどうなる？」がつながっている？</label>
+<label><input type="checkbox" class="chk">看護問題（#）は優先順位通りで、生命に関わるものが #1 になっている？</label>
+<label><input type="checkbox" class="chk">1つの看護問題に向かう矢印が1本だけになっていない？（複数の原因が集まっているか）</label>
+<label><input type="checkbox" class="chk">実線と点線を使い分けている？（今＝実線、予測・リスク＝点線）</label>
+<label><input type="checkbox" class="chk">マスとマスの間に中間ステップがあり、「根拠が足りない」と言われない流れになっている？</label>
+<label><input type="checkbox" class="chk">看護問題の数は3〜6個に収まっている？</label>
+<label><input type="checkbox" class="chk">患者本人から社会面・心理面へ線がつながり、本人を中心に広がっている？</label>
+<label><input type="checkbox" class="chk">患者本人から疾患へ直接矢印がなく、生活背景→機序の流れを経由している？</label>
+</div>
+</details>
+
+<div style="margin-top:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+<strong>🎯 配置ビュー（見本風エリア配置／放射状）</strong>
+<span style="display:flex;gap:6px">
+<select id="layoutMode" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="area" selected>見本風エリア配置</option>
+<option value="radial">放射状</option>
+</select>
+<button class="btn-import" onclick="renderCenterView()">🎯 配置ビューで表示</button>
+<button class="btn-secondary" onclick="downloadCenterPNG()">⬇️ 配置ビュー高画質PNG</button>
+</span>
+</div>
+<p class="small">見本風エリア配置：左上＝社会面（淡い水色）、右上＝心理面（淡い黄色）、その下の結節点に患者本人、中央〜下＝病態（白地）、最下段＝看護問題が番号順に横一列。上から下へ読む配置です。放射状も選べます。ドラッグでマスを動かせます。</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0">
+<strong class="small">✏️ 自由編集：</strong>
+<select id="newNodeClass" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="cause">原因・背景</option><option value="symptom">症状・所見</option><option value="disease">疾患</option>
+<option value="life">社会面</option><option value="psycho">心理面</option><option value="risk">リスク</option>
+<option value="treat">治療</option><option value="problem">看護問題</option>
+</select>
+<button class="btn-import" onclick="addFreeNode()">＋ マス追加</button>
+<button class="btn-secondary" onclick="editSelectedNode()">✏️ 選択マス編集</button>
+<select id="newEdgeType" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="-->">→ 原因→結果（実線）</option><option value="-.->">⇢ 予測・リスク（点線）</option>
+<option value="---">― 関連（矢印なし）</option><option value="==>">⇒ 治療線（太線）</option>
+</select>
+<button class="btn-secondary" id="connectBtn" onclick="toggleConnectMode()">🔗 線を引く</button>
+<button class="btn-secondary" onclick="deleteSelected()">🗑 選択削除</button>
+<button class="btn-secondary" onclick="undoFreeEdit()">↩️ 元に戻す</button>
+<button class="btn-import" style="background:#5b8c5a" onclick="syncFreeEditToCode()">🔄 編集をコードへ反映</button>
+<span class="small" id="freeEditStatus">マスをクリックで選択、ダブルクリックで文字編集できます。</span>
+</div>
+<div id="cy" style="height:640px;border:1px dashed var(--border);border-radius:6px;background:#fff"></div>
+</div>
+</div>
+</div>
+<p class="small">※関連図にはさまざまな書き方があります。学校・指導者から指示がある場合はそちらに従ってください。本ツールは学習支援用で、生成結果は必ず内容を確認してから提出してください。</p>
+</div>
 
 <script>
-const NEED_TITLES = [
-  "正常に呼吸する",
-  "適切に飲食する",
-  "あらゆる排泄経路から排泄する",
-  "身体の位置を動かし、良い姿勢を保持する",
-  "睡眠と休息をとる",
-  "適切な衣類を選んで着脱する",
-  "体温を正常範囲に維持する",
-  "身体を清潔に保ち、身だしなみを整え、皮膚を保護する",
-  "環境の危険を避け、他者を傷つけない",
-  "コミュニケーションを通じて感情・ニーズ・不安・意見を伝える",
-  "自分の信仰に従い礼拝する",
-  "達成感をもたらすような仕事をする",
-  "遊びやレクリエーションに参加する",
-  "正常な発達と健康を導くような学習をし、好奇心を満足させる"
-];
+mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{htmlLabels:true,curve:'basis'}});
+const SAMPLE = `A氏、50歳・男性、BMI 25
+診断名：細菌性肺炎
+既往歴：なし
+職業：IT関係（デスクワーク・出張多め）
+普段の睡眠：5時間程度
+喫煙歴：1日20本・20歳から
+飲酒：ビール500mL・週3回程度
+家族：妻・長男・長女（妻と同居） キーパーソン：妻
+趣味：サウナ・ゴルフ・食べ歩き
+現病歴：仕事多忙・出張後に体調悪化。発熱38.4〜39.5℃、脈拍98〜100回/分、湿性咳嗽、倦怠感、ふらつき。食欲低下（食事摂取量 数口〜1/2程度）。入院前から便秘傾向、出張後4日以上排便なし。水分摂取が少ない傾向。
+検査値：WBC 16,000、CRP 10.0、SpO2 92〜93% → 細菌性肺炎にて緊急入院
+治療：抗生物質点滴、アセリオ（解熱剤）、酸素投与2L/分、吸入（ベネトリン・ビソルボン）
+患者の様子：仕事への不安あり。妻への申し訳なさから相談しにくい様子。入院で睡眠不足も継続。「娘と同じ年の学生にお世話になるのは申し訳ない」と話している。`;
 
-function collectInputs() {
-  return {
-    age_sex: document.getElementById('age_sex').value,
-    diagnosis: document.getElementById('diagnosis').value,
-    treatment: document.getElementById('treatment').value,
-    hospital_days: document.getElementById('hospital_days').value,
-    pre_adl: document.getElementById('pre_adl').value,
-    pre_nutrition: document.getElementById('pre_nutrition').value,
-    pre_elimination: document.getElementById('pre_elimination').value,
-    pre_sleep: document.getElementById('pre_sleep').value,
-    pre_role: document.getElementById('pre_role').value,
-    pre_other: document.getElementById('pre_other').value,
-    vitals: document.getElementById('vitals').value,
-    resp_circ: document.getElementById('resp_circ').value,
-    post_nutrition: document.getElementById('post_nutrition').value,
-    post_elimination: document.getElementById('post_elimination').value,
-    mobility: document.getElementById('mobility').value,
-    post_sleep_pain: document.getElementById('post_sleep_pain').value,
-    hygiene: document.getElementById('hygiene').value,
-    communication: document.getElementById('communication').value,
-    clothing: (document.getElementById('clothing')||{}).value || '',
-    thermoreg: (document.getElementById('thermoreg')||{}).value || '',
-    belief: (document.getElementById('belief')||{}).value || '',
-    recreation: (document.getElementById('recreation')||{}).value || '',
-    learning: (document.getElementById('learning')||{}).value || '',
-    other_info: document.getElementById('other_info').value
-  };
+const DEMO_CODE = `flowchart TD
+subgraph SOCIAL["社会面（左上）"]
+S1["IT企業勤務<br>デスクワーク・出張多め"]:::life
+S2["仕事が多忙"]:::life
+S3["睡眠時間 5時間<br>必要睡眠 7〜8時間"]:::life
+S4["妻・長男・長女<br>妻と同居"]:::life
+S5["喫煙 1日20本<br>20歳から"]:::life
+S1 --> S2 --> S3
+end
+subgraph PSYCHO["心理面（右上）"]
+P1["入院で仕事に穴があく"]:::psycho
+P2["職場・妻への申し訳なさ"]:::psycho
+P3["不安・ストレス"]:::psycho
+P1 --> P2 --> P3
+end
+PT(["患者本人<br>A氏 50歳 男性 BMI25<br>細菌性肺炎で緊急入院"]):::patient
+S3 --> M1["疲労の蓄積"]:::cause
+M1 --> M2["抵抗力・免疫力低下"]:::cause
+M2 --> M3["感染"]:::cause
+M3 --> D1["細菌性肺炎"]:::disease
+S5 --> M2
+PT --- S1
+PT --- S4
+PT --- P1
+D1 --> P1
+D1 --> D2["肺胞の炎症"]:::symptom
+D2 --> D3["ガス交換障害"]:::symptom
+D3 --> D4["低酸素血症<br>SpO2 92〜93%"]:::symptom
+D4 --> PR1["#1 呼吸困難感などの<br>苦痛がある"]:::problem
+D1 --> D5["発熱 38.4〜39.5℃<br>WBC 16000 / CRP 10.0"]:::symptom
+D5 --> D6["発汗・食欲低下<br>摂取 数口〜1/2"]:::symptom
+D6 -.-> R1["脱水のリスク"]:::risk
+R1 -.-> PR2["#2 水分・栄養摂取不足に<br>よる脱水の可能性がある"]:::problem
+D6 --> D7["活動量低下・便秘<br>4日以上排便なし"]:::symptom
+D7 --> PR3["#3 自立度低下により<br>清潔が保てない"]:::problem
+P3 --> PR4["#4 入院・自立度低下により<br>不安やストレスが生じている"]:::problem
+D4 --> PR4
+T1["抗生物質点滴"]:::treat ==> D1
+T2["酸素投与 2L/分"]:::treat ==> D4
+T3["アセリオ（解熱剤）"]:::treat ==> D5
+classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000
+classDef cause fill:#f5f5f5,stroke:#666,color:#000
+classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000
+classDef symptom fill:#fff4e6,stroke:#e67e22,color:#000
+classDef life fill:#e8f4f8,stroke:#2980b9,color:#000
+classDef psycho fill:#f3e8fd,stroke:#8e44ad,color:#000
+classDef treat fill:#e8f8f5,stroke:#16a085,stroke-dasharray:5 5,color:#000
+classDef risk fill:#ffffff,stroke:#999,stroke-dasharray:5 5,color:#000
+classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000`;
+
+window.onload=()=>{
+const k=localStorage.getItem('gemini_api_key'); if(k) document.getElementById('apiKey').value=k;
+const sharedMeta=getSharedMeta();
+if(sharedMeta) document.getElementById('status').textContent='💡 14項目ツールのデータが見つかりました（'+sharedMeta.when+'／'+(sharedMeta.caseLabel||'事例名なし')+'）。「📥 14項目ツールから引用」で読み込めます。';
+else if(localStorage.getItem('shared_nursing_assessment')) document.getElementById('status').textContent='💡 14項目ツールの保存データが見つかりました。「📥 14項目ツールから引用」で読み込めます。';
+try{ const nraw=localStorage.getItem('nurse_techo_record_json'); if(nraw){ const np=JSON.parse(nraw); const nwhen=np.savedAt?new Date(np.savedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''; const cur=document.getElementById('status').textContent; document.getElementById('status').textContent=(cur?cur+' ':'')+'💡 ナース手帖の記録もあります（'+nwhen+'／'+(np.caseLabel||'')+'）。「📔 ナース手帖から引用」で追加できます。'; } }catch(e){}
+document.querySelectorAll('.chk').forEach(c=>c.addEventListener('change',updateProgress)); updateProgress();
+};
+function updateProgress(){const all=document.querySelectorAll('.chk');const done=[...all].filter(c=>c.checked).length;document.getElementById('checkProgress').textContent=` ― ${done} / ${all.length} 完了`;}
+function saveKey(){localStorage.setItem('gemini_api_key',document.getElementById('apiKey').value.trim());alert('APIキーを保存しました。');}
+function loadSample(){document.getElementById('patientInfo').value=SAMPLE;document.getElementById('status').textContent='✅ 見本事例（細菌性肺炎）を読み込みました。そのままデモ描画できます。';}
+function saveDraft(){localStorage.setItem('kanrenzu_draft',document.getElementById('patientInfo').value);alert('下書きをこのブラウザに保存しました。');}
+function loadDraft(){const d=localStorage.getItem('kanrenzu_draft');if(d){document.getElementById('patientInfo').value=d;}else alert('保存された下書きがありません。');}
+function getSharedMeta(){
+  try{
+    const raw=localStorage.getItem('shared_nursing_assessment_json');
+    if(!raw) return null;
+    const payload=JSON.parse(raw);
+    if(!payload || payload.version!==2) return null;
+    const when=payload.savedAt ? new Date(payload.savedAt).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '日時不明';
+    return {payload, when, caseLabel:payload.caseLabel||''};
+  }catch(e){ return null; }
 }
-
-// ── AI Provider state ──
-let keyVisible = false;
-
-function onProviderChange() {
-  const provider = document.getElementById('aiProvider').value;
-  localStorage.setItem('ai_provider_14k', provider);
-  const placeholders = {
-    claude: 'sk-ant-... (Anthropic APIキー)',
-    gemini: 'AIza... (Google AI Studio APIキー)',
-    openai: 'sk-... (OpenAI APIキー)'
-  };
-  const keyInput = document.getElementById('apiKeyInput');
-  keyInput.placeholder = placeholders[provider];
-  // Geminiのときは4ツール共通キーを自動で入れる。他社キーの誤送信を防ぐため切替時は欄を整える
-  if (provider === 'gemini') {
-    keyInput.value = localStorage.getItem('gemini_api_key') || '';
-  } else if (/^AIza/.test(keyInput.value.trim())) {
-    keyInput.value = '';
-  }
-  onKeyInput();
-}
-
-function onKeyInput() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  const status = document.getElementById('aiStatus');
-  if (!key) {
-    status.textContent = 'キー未設定';
-    status.className = 'ai-status';
-  } else {
-    status.textContent = 'キー設定済み ✓';
-    status.className = 'ai-status ok';
-  }
-}
-
-function toggleKeyVisibility() {
-  keyVisible = !keyVisible;
-  const input = document.getElementById('apiKeyInput');
-  input.type = keyVisible ? 'text' : 'password';
-  document.querySelector('.ai-key-toggle').textContent = keyVisible ? '隠す' : '表示';
-}
-
-async function testConnection() {
-  const apiKey = document.getElementById('apiKeyInput').value.trim();
-  const provider = document.getElementById('aiProvider').value;
-  const status = document.getElementById('aiStatus');
-  const btn = document.getElementById('testBtn');
-
-  if (!apiKey) {
-    status.textContent = 'キーを入力してください';
-    status.className = 'ai-status error';
+function importFrom14Koumoku(){
+  const meta=getSharedMeta();
+  if(meta){
+    const ok=confirm('引用するデータを確認してください。\n\n保存日時：'+meta.when+'\n事例：'+(meta.caseLabel||'（事例名なし）')+'\n\nこのデータでよければ OK を押してください。別の患者のデータの場合はキャンセルしてください。');
+    if(!ok){ document.getElementById('status').textContent='引用をキャンセルしました。'; return; }
+    document.getElementById('patientInfo').value=meta.payload.text||'';
+    document.getElementById('status').textContent='✅ 14項目ツールのデータを引用しました（'+meta.when+'／'+(meta.caseLabel||'事例名なし')+'）。患者情報と14項目の結果が含まれています。';
     return;
   }
+  const shared=localStorage.getItem('shared_nursing_assessment')||localStorage.getItem('henderson_14_data')||localStorage.getItem('assessment_output');
+  if(shared){document.getElementById('patientInfo').value=shared;document.getElementById('status').textContent='✅ 14項目ツールのデータを引用しました（旧形式のため日時・事例の確認はできません）。';}
+  else alert('同じブラウザ内に14項目ツールの保存データが見つかりませんでした。\n14項目ツール側で「テキストをコピー」してから「📋 貼り付け」を押してください。');
+}
+function importFromNurseTecho(){
+  let payload=null;
+  try{ const raw=localStorage.getItem('nurse_techo_record_json'); if(raw) payload=JSON.parse(raw); }catch(e){}
+  if(!payload || !payload.text){ alert('ナース手帖の記録データが見つかりませんでした。\nナース手帖の記録詳細で「🩺 関連図へ送る」を先に押してください。'); return; }
+  const when=payload.savedAt?new Date(payload.savedAt).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'日時不明';
+  const ok=confirm('ナース手帖の記録を引用します。\n\n記録日：'+(payload.recordDate||'不明')+'\n送信日時：'+when+'\n事例：'+(payload.caseLabel||'（なし）')+'\n\n今の入力欄に追加します。よろしいですか？');
+  if(!ok) return;
+  const header='【ナース手帖 実習記録（'+(payload.recordDate||'')+'／'+(payload.caseLabel||'')+'）】';
+  const ta=document.getElementById('patientInfo');
+  ta.value = ta.value.trim() ? ta.value.trim()+'\n\n'+header+'\n'+payload.text : header+'\n'+payload.text;
+  document.getElementById('status').textContent='✅ ナース手帖の記録を追加しました（'+(payload.caseLabel||'')+'）。S（患者の言葉）とO（バイタル等）が関連図の材料になります。';
+}
+async function pasteFromClipboard(){try{const t=await navigator.clipboard.readText();document.getElementById('patientInfo').value=t;document.getElementById('status').textContent='📋 クリップボードから貼り付けました。';}catch(e){alert('ブラウザの権限により自動貼り付けできませんでした。入力欄をタップして手動でペーストしてください。');}}
+function clearText(){document.getElementById('patientInfo').value='';document.getElementById('status').textContent='';}
+async function renderMermaid(code){
+document.getElementById('mermaidCode').value=code;
+try{const {svg}=await mermaid.render('mermaid-svg-'+Date.now(),code);document.getElementById('diagram-area').innerHTML=svg;return true;}
+catch(err){document.getElementById('diagram-area').innerHTML='<p style="color:#c00;padding:20px">描画エラー：Mermaidの文法エラーの可能性があります。<br>左下の「Mermaidコードを直接編集する」を開いて修正し、再描画してください。</p>';document.getElementById('status').textContent='エラー: '+err.message;return false;}
+}
+async function renderDemo(){const ok=await renderMermaid(DEMO_CODE);if(ok)document.getElementById('status').textContent='✅ デモ描画が完了しました（APIキー不要）。見本事例の全体関連図です。';}
+async function renderFromCode(){const code=document.getElementById('mermaidCode').value.trim();if(!code)return alert('コードが空です。');const ok=await renderMermaid(code);if(ok)document.getElementById('status').textContent='✅ 再描画しました。';}
+async function generateDiagram(){
+const apiKey=document.getElementById('apiKey').value.trim();
+const info=document.getElementById('patientInfo').value.trim();
+const statusEl=document.getElementById('status');const btn=document.getElementById('generateBtn');
+if(!apiKey)return alert('右上にGemini APIキーを入力してください。APIがない場合は「デモ描画」をお試しください。');
+if(!info)return alert('患者情報または14項目のアセスメントを入力してください。');
+btn.disabled=true;statusEl.textContent='AIが関連図を構築中...（STEP2の配置・STEP3の骨組み・凡例ルールを適用しています）';
+document.getElementById('image-preview-box').style.display='none';
+const prompt=`あなたは看護教育の専門家です。以下の患者情報（ヘンダーソン14項目のアセスメント含む）をもとに、看護学生が全体像を理解できる「全体関連図」をMermaid記法（flowchart TD）のコードのみで出力してください。参考記事（看護roo! 関連図の書き方）のルールに厳密に従うこと。
 
-  btn.disabled = true;
-  btn.textContent = 'テスト中...';
-  status.textContent = '接続確認中...';
-  status.className = 'ai-status';
 
-  const testPrompt = 'こんにちは。「OK」とだけ返答してください。';
+1. 出力は \`\`\`mermaid と \`\`\` で囲まれたコードブロックのみ。解説文は一切書かない。
+2. 配置（STEP2）：subgraphを3つ作ること ― 社会面、心理面、病態。書式は必ず subgraph SOCIAL["社会面"] のように半角英字ID＋["日本語タイトル"] とする。患者本人ノード PT は subgraph の外に置き中心とする。社会面subgraphには :::life のノードだけ、心理面subgraphには :::psycho のノードだけを入れ、混在させない。
+3. 骨組み（STEP3）：患者からいきなり疾患・症状へつながない。生活背景→疲労・睡眠不足など→抵抗力低下→感染→疾患、という個別性のストーリーを経由させる。
+3b. 患者中心のつながり（最重要）：PTから疾患ノードへ直接 --> を引くことは禁止する。疾患は必ず背景チェーン（生活背景→機序）の末端に置くこと。PTからは矢印なしの線 --- で最低3本つなぐこと：社会面の入口ノードへ1本、心理面の入口ノードへ1本、家族または生活背景のノードへ1本。この --- は「その人の背景である」という本人とのつながりを表す。因果関係は --> 、本人とのつながりは --- と使い分ける。
+3c. 孤立禁止：どのsubgraphも孤立させない。社会面は背景チェーンで病態へつなぐ。心理面は入口が疾患または入院を表すノードから --> を受け、出口は看護問題へつなぐ。病態は症状から看護問題へつなぐ。結果として、PTを起点に全エリアへたどれる1つの連結した図にすること。PTから看護問題へ直接つながない。
+4. 病態の肉付け（STEP4）：疾患→機序→症状は中間ステップを必ず挟む（例：水分摂取不足→体内水分量の減少→脱水）。直接ジャンプさせない。
+5. 社会・心理面（STEP5）：マスを置いて終わりにせず「だからどうなる？」で気持ちの変化までつなぎ、病態エリアとも1本以上つなぐ。
+6. 看護問題（STEP6）：矢印が複数集まるマスを看護問題とし、数は3〜6個、書式は ["#1 〜"]:::problem 。番号を振る前に必ずマズロー順に並び替えること。呼吸・循環など生命に直結する問題を必ず #1 とし、便秘・清潔・睡眠などの問題を #1 にしてはならない。次が今の苦痛、最後が退院後の生活への影響の順。
+6b. 用語は看護学生が理解できる平易で正確な日本語とし、実在しない病名・造語（例：造語的な障害名）を作らない。
+7. 凡例の使い分け：今起きている因果は実線 --> 、今後のリスク・潜在的問題へは点線 -.-> とし、そのノードは:::risk を使う。治療・ケアは対象の症状・疾患マスへ太矢印 ==> で向け、ノードは:::treat を使う。
+8. 必ず以下のclassDefをそのまま使うこと：
+classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000
+classDef cause fill:#f5f5f5,stroke:#666,stroke-width:1px,color:#000
+classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000
+classDef symptom fill:#fff4e6,stroke:#e67e22,stroke-width:1.5px,color:#000
+classDef life fill:#e8f4f8,stroke:#2980b9,stroke-width:1.5px,color:#000
+classDef psycho fill:#f3e8fd,stroke:#8e44ad,stroke-width:1.5px,color:#000
+classDef treat fill:#e8f8f5,stroke:#16a085,stroke-width:1px,stroke-dasharray: 5 5,color:#000
+classDef risk fill:#ffffff,stroke:#999,stroke-width:1px,stroke-dasharray: 5 5,color:#000
+classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000
+9. 中心ノードは PT(["患者本人<br>年齢・性別・背景・本人の思い"]):::patient とし、テキストは必ず「患者本人」から始めること。ノード内テキストは必ずダブルクォーテーションで囲み、改行は <br> を使う。括弧・シャープ・コロンなど記号はテキスト内に直接書かない（# は看護問題の先頭のみ可）。
 
-  try {
-    if (provider === 'claude') {
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 10, messages: [{ role: 'user', content: testPrompt }] })
-      });
-      if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(r.status + ': ' + (e.error?.message || r.statusText)); }
-      await r.json();
-    } else if (provider === 'gemini') {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: testPrompt }] }], generationConfig: { maxOutputTokens: 50, temperature: 1 } })
-      });
-      if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(r.status + ': ' + (e.error?.message || r.statusText)); }
-      await r.json();
-    } else if (provider === 'openai') {
-      const r = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-        body: JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 10, messages: [{ role: 'user', content: testPrompt }] })
-      });
-      if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(r.status + ': ' + (e.error?.message || r.statusText)); }
-      await r.json();
+
+${info}`;
+try{
+const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}})});
+const data=await res.json(); if(data.error)throw new Error(data.error.message);
+const raw=data.candidates[0].content.parts[0].text;
+const code=raw.replace(/```mermaid/g,'').replace(/```/g,'').trim();
+const ok=await renderMermaid(code);
+if(ok)statusEl.textContent='✅ 関連図の描画が完了しました！右下のセルフチェックリストで提出前確認をしてください。';
+}catch(err){statusEl.textContent='エラー: '+err.message;}
+finally{btn.disabled=false;}
+}
+function getDiagramSize(svgEl){
+  const vb=svgEl.viewBox && svgEl.viewBox.baseVal;
+  if(vb && vb.width>0 && vb.height>0) return {w:vb.width,h:vb.height};
+  const bbox=svgEl.getBoundingClientRect(); return {w:bbox.width||800,h:bbox.height||600};
+}
+function serializedDiagramSVG(){
+  const svgEl=document.querySelector('#diagram-area svg'); if(!svgEl)return null;
+  const size=getDiagramSize(svgEl);
+  const clone=svgEl.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',Math.round(size.w)); clone.setAttribute('height',Math.round(size.h));
+  clone.removeAttribute('style'); clone.style.maxWidth='none'; clone.style.background='#ffffff';
+  return {text:new XMLSerializer().serializeToString(clone), w:size.w, h:size.h};
+}
+function getPNGDataURL(){
+  const data=serializedDiagramSVG(); if(!data)return null;
+  // 表示サイズではなく図の実寸を基準に、横幅3500px以上になる倍率で描く（文字潰れ対策）
+  const scale=Math.max(3, 3500/data.w);
+  const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const img=new Image();
+  canvas.width=Math.round(data.w*scale); canvas.height=Math.round(data.h*scale);
+  const blob=new Blob([data.text],{type:'image/svg+xml;charset=utf-8'}); const url=URL.createObjectURL(blob);
+  return new Promise(resolve=>{img.onload=()=>{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/png'));};img.onerror=()=>{URL.revokeObjectURL(url);resolve(null);};img.src=url;});
+}
+function downloadSVG(){
+  const data=serializedDiagramSVG(); if(!data)return alert('先に関連図を描画してください。');
+  const blob=new Blob([data.text],{type:'image/svg+xml;charset=utf-8'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='kanrenzu.svg';a.click(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+let diagramZoom=1;
+function applyZoom(){
+  const svgEl=document.querySelector('#diagram-area svg'); if(!svgEl)return;
+  const size=getDiagramSize(svgEl);
+  svgEl.style.maxWidth='none'; svgEl.style.width=Math.round(size.w*diagramZoom)+'px'; svgEl.style.height='auto';
+}
+function setZoom(mode){
+  const svgEl=document.querySelector('#diagram-area svg'); if(!svgEl)return alert('先に関連図を描画してください。');
+  if(mode==='fit'){svgEl.style.width='100%';svgEl.style.maxWidth='100%';return;}
+  diagramZoom=1; applyZoom();
+}
+function zoomStep(d){const svgEl=document.querySelector('#diagram-area svg'); if(!svgEl)return alert('先に関連図を描画してください。'); if(svgEl.style.width==='100%'||!svgEl.style.width){diagramZoom=1;} diagramZoom=Math.min(4,Math.max(0.5,diagramZoom+d)); applyZoom();}
+async function showSaveableImage(){const url=await getPNGDataURL();if(!url)return alert('先に関連図を描画してください。');document.getElementById('png-output').src=url;const box=document.getElementById('image-preview-box');box.style.display='block';box.scrollIntoView({behavior:'smooth'});}
+async function downloadPNG(){const url=await getPNGDataURL();if(!url)return alert('先に関連図を描画してください。');const a=document.createElement('a');a.href=url;a.download='kanrenzu.png';a.click();}
+
+/* ===== 患者中心ビュー (Cytoscape concentric) ===== */
+let cy=null;
+const CLASS_STYLE={
+ patient:{bg:'#fff0f5',border:'#d81b60',bw:4,level:90,shape:'ellipse'},
+ cause:{bg:'#f5f5f5',border:'#666',bw:1,level:60,shape:'round-rectangle'},
+ disease:{bg:'#ffe6e6',border:'#cc0000',bw:3,level:60,shape:'round-rectangle'},
+ life:{bg:'#e8f4f8',border:'#2980b9',bw:2,level:60,shape:'round-rectangle'},
+ psycho:{bg:'#f3e8fd',border:'#8e44ad',bw:2,level:60,shape:'round-rectangle'},
+ symptom:{bg:'#fff4e6',border:'#e67e22',bw:2,level:40,shape:'round-rectangle'},
+ risk:{bg:'#ffffff',border:'#999',bw:1,level:40,shape:'round-rectangle'},
+ treat:{bg:'#e8f8f5',border:'#16a085',bw:1,level:20,shape:'round-rectangle'},
+ problem:{bg:'#fff9c4',border:'#f39c12',bw:4,level:20,shape:'round-rectangle'}
+};
+function parseMermaidToGraph(code){
+  const nodes={}; const edges=[];
+  const defRe=/([A-Za-z][\w]*)\(\[\"([^\"]*)\"\]\)(?::::([\w]+))?|([A-Za-z][\w]*)\[\"([^\"]*)\"\](?::::([\w]+))?/g;
+  let m;
+  while((m=defRe.exec(code))!==null){
+    const id=m[1]||m[4]; const label=(m[2]||m[5]||id).replace(/<br\s*\/?>/gi,'\n');
+    const cls=m[3]||m[6]||'cause';
+    if(!nodes[id]) nodes[id]={id,label,cls};
+  }
+  const lines=code.split('\n');
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line||line.startsWith('subgraph')||line.startsWith('classDef')||line.startsWith('flowchart')||line==='end') continue;
+    const tokens=line.match(/[A-Za-z][\w]*|-->|---|-\.->|==>/g);
+    if(!tokens||tokens.length<3) continue;
+    // remove node definitions part if line is only a definition
+    let seq=[]; let expectNode=true;
+    for(const tok of tokens){
+      if(['-->','---','-.->','==>'].includes(tok)){seq.push(tok); expectNode=false;}
+      else { if(seq.length===0||!expectNode){seq.push(tok); expectNode=true;} }
     }
-
-    const names = { claude: 'Claude', gemini: 'Gemini 2.5 Flash', openai: 'GPT-4o' };
-    status.textContent = names[provider] + ' 接続成功 ✓';
-    status.className = 'ai-status ok';
-  } catch (e) {
-    const msg = e.message || String(e);
-    let label = '接続失敗';
-    if (msg.includes('401') || msg.includes('API key') || msg.includes('invalid')) label = 'キーが無効';
-    else if (msg.includes('403')) label = '権限エラー';
-    else if (msg.includes('429')) label = '制限超過';
-    else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) label = 'ネットワークエラー';
-    status.textContent = label + ' ✗  (' + msg.slice(0, 60) + ')';
-    status.className = 'ai-status error';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '接続テスト';
-  }
-}
-
-async function runAnalysis() {
-  const inputs = collectInputs();
-  const hasData = Object.values(inputs).some(v => v.trim() !== '');
-  if (!hasData) { alert('患者情報を入力してください。'); return; }
-
-  const apiKey = document.getElementById('apiKeyInput').value.trim();
-  const provider = document.getElementById('aiProvider').value;
-
-  if (!apiKey) {
-    alert('APIキーを設定してください。\n\n画面上部の「APIキー」欄に入力してください。');
-    return;
-  }
-
-  document.getElementById('analyzeBtn').disabled = true;
-  document.getElementById('loading').classList.add('active');
-  document.getElementById('results').classList.remove('active');
-
-  const prompt = buildPrompt(inputs);
-
-  try {
-    let parsed;
-    if (provider === 'claude') {
-      parsed = await callClaude(apiKey, prompt);
-    } else if (provider === 'gemini') {
-      parsed = await callGemini(apiKey, prompt);
-    } else if (provider === 'openai') {
-      parsed = await callOpenAI(apiKey, prompt);
+    // seq like [A, op, B, op, C]
+    for(let i=0;i+2<seq.length;i+=2){
+      const a=seq[i], op=seq[i+1], b=seq[i+2];
+      if(!a||!b||!['-->','---','-.->','==>'].includes(op)) continue;
+      if(!nodes[a]) nodes[a]={id:a,label:a,cls:'cause'};
+      if(!nodes[b]) nodes[b]={id:b,label:b,cls:'cause'};
+      edges.push({source:a,target:b,type:op});
     }
-    renderResults(parsed);
-  } catch (e) {
-    const errMsg = e.message || String(e);
-    let hint = '';
-    if (errMsg.includes('401') || errMsg.includes('invalid') || errMsg.includes('API key')) {
-      hint = '\n\n→ APIキーが正しいか確認してください。';
-    } else if (errMsg.includes('403')) {
-      hint = '\n\n→ APIキーの権限またはプランを確認してください。';
-    } else if (errMsg.includes('429')) {
-      hint = '\n\n→ APIの使用制限に達しました。しばらく待ってから再試行してください。';
-    }
-    alert('分析中にエラーが発生しました。\n' + errMsg + hint);
-    document.getElementById('analyzeBtn').disabled = false;
-    document.getElementById('loading').classList.remove('active');
   }
+  return {nodes:Object.values(nodes),edges};
 }
 
-// ── Claude API ──
-async function callClaude(apiKey, prompt) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true"
-    },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 8000,
-      messages: [{ role: "user", content: prompt }]
-    })
-  });
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(`Claude API エラー ${response.status}: ${err.error?.message || response.statusText}`);
-  }
-  const data = await response.json();
-  const text = data.content.map(b => b.text || '').join('');
-  return parseJSON(text);
-}
-
-// ── Gemini API ──
-async function callGemini(apiKey, prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        maxOutputTokens: 8192,
-        temperature: 1,
-        responseMimeType: "application/json"
-      }
-    })
-  });
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(`Gemini API エラー ${response.status}: ${err.error?.message || response.statusText}`);
-  }
-  const data = await response.json();
-  // Gemini 2.5 thinking: parts may include thought blocks — collect only text parts
-  const parts = data.candidates?.[0]?.content?.parts || [];
-  const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join('');
-  if (!text) {
-    // デバッグ用: 実際のレスポンス構造をエラーに含める
-    throw new Error('Gemini応答テキストなし。構造: ' + JSON.stringify(data).slice(0, 500));
-  }
-  return parseJSON(text);
-}
-
-// ── OpenAI API ──
-async function callOpenAI(apiKey, prompt) {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model: "gpt-4o",
-      max_tokens: 8000,
-      temperature: 0.3,
-      messages: [{ role: "user", content: prompt }]
-    })
-  });
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(`OpenAI API エラー ${response.status}: ${err.error?.message || response.statusText}`);
-  }
-  const data = await response.json();
-  const text = data.choices?.[0]?.message?.content || '';
-  return parseJSON(text);
-}
-
-// ── JSON parser ──
-function parseJSON(text) {
-  const clean = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-  try {
-    return JSON.parse(clean);
-  } catch (e) {
-    const match = clean.match(/\{[\s\S]*\}/);
-    if (match) return JSON.parse(match[0]);
-    throw new Error('AIからの応答をJSONとして解析できませんでした。\n' + clean.slice(0, 200));
-  }
-}
-
-function buildPrompt(d) {
-  return `あなたはヘンダーソンの看護論に精通した看護教育の専門家です。
-以下の患者情報をもとに、ヘンダーソンの14の基本的欲求それぞれについて充足状況を分析してください。
-
-## 患者情報
-
-【基本情報】
-- 年齢・性別：${d.age_sex}
-- 診断名・主疾患：${d.diagnosis}
-- 入院目的・治療：${d.treatment}
-- 現在の状況：${d.hospital_days}
-
-【入院前の生活状況】
-- ADL・日常生活：${d.pre_adl}
-- 食事・栄養・水分：${d.pre_nutrition}
-- 排泄：${d.pre_elimination}
-- 睡眠・休息：${d.pre_sleep}
-- 仕事・役割・趣味：${d.pre_role}
-- 既往歴・服薬・その他：${d.pre_other}
-
-【入院後の状態】
-- バイタル・検査データ：${d.vitals}
-- 呼吸・循環：${d.resp_circ}
-- 食事・栄養：${d.post_nutrition}
-- 排泄：${d.post_elimination}
-- 運動・姿勢・安全：${d.mobility}
-- 睡眠・疼痛・不安：${d.post_sleep_pain}
-- 清潔・皮膚：${d.hygiene}
-- コミュニケーション・精神：${d.communication}
-- 衣類の着脱：${d.clothing || ''}
-- 体温調節・環境調整：${d.thermoreg || ''}
-- 信仰・価値観：${d.belief || ''}
-- 遊び・レクリエーション：${d.recreation || ''}
-- 学習・病気への理解：${d.learning || ''}
-- その他：${d.other_info}
-
-## 指示
-ヘンダーソンの14の基本的欲求それぞれについてstatusを判定し、以下のJSON形式で回答してください。
-各項目の分析は看護学生が理解しやすい平易な日本語で書いてください。
-項目のtitleは必ず次の14項目の正式名称を、id順にそのまま使ってください（言い換え・順序変更は禁止）：1 正常に呼吸する／2 適切に飲食する／3 排泄する／4 運動し、好ましい肢位を保持する／5 眠り、休息する／6 適当な衣類を選び、着脱する／7 衣類の調節と環境の調整で体温を正常に保持する／8 身体を清潔に保ち、身だしなみを整え、皮膚を保護する／9 環境の危険を避け、他者を傷つけない／10 感情や欲求を表出し、他者とコミュニケーションを持つ／11 自分の信仰に従って礼拝する／12 達成感のある仕事をする／13 遊び、またはレクリエーションに参加する／14 学習し、発見し、好奇心を満たす
-
-【重要・出力量の削減ルール】
-- status が "fulfilled"（充足）または "unknown"（情報不足）の項目は、summary のみ返してください。assessment・evidence・nursing_points は空文字または空配列にしてください。
-- status が "unfulfilled"（未充足）または "partial"（部分充足）の項目のみ、assessment・evidence・nursing_pointsを詳しく記述してください。
-
-以下のJSONのみを返してください（コードブロックなし、前置き・後置きなし）：
-
-{
-  "items": [
-    {
-      "id": 1,
-      "title": "正常に呼吸する",
-      "status": "fulfilled | partial | unfulfilled | unknown",
-      "summary": "30字以内の一言判定理由（全項目必須）",
-      "assessment": "未充足・部分充足のみ：充足状況の詳細根拠（3〜4文）。それ以外は空文字",
-      "evidence": ["未充足・部分充足のみ：根拠データ（3〜4個）。それ以外は空配列"],
-      "nursing_points": "未充足・部分充足のみ：観察・介入のポイント（2文）。それ以外は空文字"
-    },
-    ... (14項目すべて)
-  ]
-}
-
-statusの基準：
-- fulfilled：基本的欲求が現在満たされている
-- partial：部分的に満たされているが課題あり、または入院前は充足していたが現在は変化あり
-- unfulfilled：明らかに充足されていない、または緊急性の高い問題あり
-- unknown：情報不足で判断困難`;
-}
-
-
-// ── ヘンダーソン14項目（正式名称をコード側で固定）──
-const HENDERSON_ITEMS = [
-  {id:1,title:"正常に呼吸する"},{id:2,title:"適切に飲食する"},{id:3,title:"排泄する"},
-  {id:4,title:"運動し、好ましい肢位を保持する"},{id:5,title:"眠り、休息する"},
-  {id:6,title:"適当な衣類を選び、着脱する"},{id:7,title:"衣類の調節と環境の調整で体温を正常に保持する"},
-  {id:8,title:"身体を清潔に保ち、身だしなみを整え、皮膚を保護する"},{id:9,title:"環境の危険を避け、他者を傷つけない"},
-  {id:10,title:"感情や欲求を表出し、他者とコミュニケーションを持つ"},{id:11,title:"自分の信仰に従って礼拝する"},
-  {id:12,title:"達成感のある仕事をする"},{id:13,title:"遊び、またはレクリエーションに参加する"},
-  {id:14,title:"学習し、発見し、好奇心を満たす"}
+const ZONE_OF={life:'SOCIAL',psycho:'PSYCHO',cause:'PATHO',disease:'PATHO',symptom:'PATHO',risk:'PATHO',treat:'PATHO',problem:'PROBLEMS',patient:null};
+const ZONES=[
+ {id:'SOCIAL',label:'社会面',bg:'#e1f0fa'},
+ {id:'PSYCHO',label:'心理面',bg:'#fff8d6'},
+ {id:'PATHO',label:'病態',bg:'#ffffff'},
+ {id:'PROBLEMS',label:'看護問題',bg:'#fdf3e3'}
 ];
-const INPUT_LABELS = {age_sex:"年齢・性別",diagnosis:"診断名・主疾患",treatment:"入院目的・治療内容",hospital_days:"入院日数・術後日数",pre_adl:"入院前 ADL・日常生活",pre_nutrition:"入院前 食事・栄養・水分",pre_elimination:"入院前 排泄",pre_sleep:"入院前 睡眠・休息",pre_role:"入院前 仕事・役割・趣味",pre_other:"入院前 既往歴・服薬・その他",vitals:"バイタルサイン・検査データ",resp_circ:"呼吸・循環状態",post_nutrition:"入院後 食事・栄養",post_elimination:"入院後 排泄",mobility:"運動・姿勢・安全",post_sleep_pain:"睡眠・疼痛・不安",hygiene:"清潔・皮膚状態",communication:"コミュニケーション・精神状態",clothing:"衣類の着脱",thermoreg:"体温調節・環境調整",belief:"信仰・価値観",recreation:"遊び・レクリエーション",learning:"学習・病気への理解",other_info:"その他"};
-const STATUS_LABELS = {fulfilled:"充足",partial:"部分充足",unfulfilled:"未充足",unknown:"情報不足"};
-
-function buildShareText() {
-  const d = collectInputs();
-  const lines = ["【患者情報（入力データ）】"];
-  for (const key of Object.keys(INPUT_LABELS)) {
-    const v = (d[key] || "").trim();
-    if (v) lines.push(`■${INPUT_LABELS[key]}：${v}`);
-  }
-  const data = window._lastAnalysis;
-  if (data && Array.isArray(data.items)) {
-    lines.push("", "【ヘンダーソン14項目 アセスメント結果】");
-    const sorted = [...data.items].sort((a,b)=>a.id-b.id);
-    for (const item of sorted) {
-      const canon = HENDERSON_ITEMS.find(h=>h.id===item.id);
-      const title = canon ? canon.title : item.title;
-      lines.push(`◆${item.id}. ${title}【${STATUS_LABELS[item.status]||item.status}】${item.summary||""}`);
-      if (item.assessment) lines.push(`  根拠：${item.assessment}`);
-      if (Array.isArray(item.evidence) && item.evidence.length) lines.push(`  データ：${item.evidence.join("／")}`);
-      if (item.nursing_points) lines.push(`  看護のポイント：${item.nursing_points}`);
+function computeDepths(g){
+  const depth={}; g.nodes.forEach(n=>depth[n.id]=0);
+  for(let k=0;k<g.nodes.length;k++){
+    for(const e of g.edges){
+      if(e.type==='---') continue;
+      if(depth[e.target] < depth[e.source]+1 && depth[e.source]>=0) depth[e.target]=depth[e.source]+1;
     }
   }
-  return lines.join("\n");
+  return depth;
 }
-
-function saveSharedAssessment() {
-  const d = collectInputs();
-  const text = buildShareText();
-  const payload = {
-    version: 2,
-    savedAt: new Date().toISOString(),
-    caseLabel: ((d.age_sex||"") + " " + (d.diagnosis||"")).trim(),
-    inputs: d,
-    results: window._lastAnalysis || null,
-    text: text
-  };
-  try {
-    localStorage.setItem('shared_nursing_assessment_json', JSON.stringify(payload));
-    localStorage.setItem('shared_nursing_assessment', text);
-  } catch(e) {}
-  return payload;
+function computeAreaPositions(g){
+  const depth=computeDepths(g);
+  const byZone={SOCIAL:[],PSYCHO:[],PATHO:[],PROBLEMS:[]};
+  let patient=null;
+  for(const n of g.nodes){ const z=ZONE_OF[n.cls]||'PATHO'; if(n.cls==='patient'){patient=n; continue;} byZone[z].push(n); }
+  const NW=190, NH=100;
+  const pos={};
+  function placeZone(list, x0, y0, sortByNum){
+    if(sortByNum){ list.sort((a,b)=>{const na=(a.label.match(/#(\d+)/)||[0,99])[1]; const nb=(b.label.match(/#(\d+)/)||[0,99])[1]; return (+na)-(+nb);}); list.forEach((n,i)=>{pos[n.id]={x:x0+i*NW, y:y0};}); return {w:list.length*NW, h:NH}; }
+    const minD=Math.min(...list.map(n=>depth[n.id]||0));
+    const rows={}; let maxCol=0, maxRow=0;
+    const sorted=[...list].sort((a,b)=>(depth[a.id]-depth[b.id]));
+    for(const n of sorted){ const col=(depth[n.id]||0)-minD; const row=rows[col]||0; rows[col]=row+1; maxCol=Math.max(maxCol,col); maxRow=Math.max(maxRow,row); pos[n.id]={x:x0+col*NW, y:y0+row*NH}; }
+    return {w:(maxCol+1)*NW, h:(maxRow+1)*NH};
+  }
+  const soc=placeZone(byZone.SOCIAL, 90, 70, false);
+  const topH=Math.max(soc.h, 200);
+  const ptX=soc.w+190;
+  if(patient) pos[patient.id]={x:ptX, y:70+topH/2};
+  const psy=placeZone(byZone.PSYCHO, ptX+220, 70, false);
+  const pathoY=70+topH+110;
+  const pat=placeZone(byZone.PATHO, 90, pathoY, false);
+  const probY=pathoY+pat.h+90;
+  placeZone(byZone.PROBLEMS, 90, probY, true);
+  return pos;
 }
-
-function renderResults(data) {
-  if (data && Array.isArray(data.items)) {
-    data.items.sort((a,b)=>a.id-b.id);
-    data.items.forEach(item=>{ const canon=HENDERSON_ITEMS.find(h=>h.id===item.id); if(canon) item.title=canon.title; });
-  }
-  window._lastAnalysis = data;
-  document.getElementById('loading').classList.remove('active');
-  document.getElementById('results').classList.add('active');
-
-  const items = data.items || [];
-  const statusLabel = { fulfilled: '充足', partial: '部分充足', unfulfilled: '未充足', unknown: '情報不足' };
-  const needsDetail = s => s === 'unfulfilled' || s === 'partial';
-
-  // Summary badges
-  const counts = { fulfilled: 0, partial: 0, unfulfilled: 0, unknown: 0 };
-  items.forEach(it => { if (counts[it.status] !== undefined) counts[it.status]++; });
-  document.getElementById('summaryBadges').innerHTML = Object.entries(counts)
-    .filter(([, v]) => v > 0)
-    .map(([k, v]) => `<span class="badge badge-${k}">${statusLabel[k]} ${v}</span>`)
-    .join('');
-
-  // Separate into problem items and ok items
-  const problemItems = items.filter(it => needsDetail(it.status));
-  const okItems = items.filter(it => !needsDetail(it.status));
-
-  let html = '';
-
-  // ── Problem items (unfulfilled / partial) – full detail cards
-  if (problemItems.length > 0) {
-    html += `<div class="results-section-label">要注意項目（未充足・部分充足）</div>`;
-    html += problemItems.map((item, i) => {
-      const idx = 'p' + i;
-      const evidenceChips = (item.evidence || []).map(e => `<span class="chip">${e}</span>`).join('');
-      return `
-        <div class="item-card status-${item.status} open" id="card-${idx}">
-          <div class="item-header" onclick="toggleCard('${idx}')">
-            <div class="item-number">${item.id}</div>
-            <div class="item-title-wrap">
-              <div class="item-need-title">${item.title}</div>
-              <span class="status-label">${statusLabel[item.status]}　${item.summary || ''}</span>
-            </div>
-            <span class="item-chevron">▼</span>
-          </div>
-          <div class="item-body">
-            ${item.assessment ? `<div class="analysis-section">
-              <div class="analysis-label">アセスメント</div>
-              <div class="analysis-text">${item.assessment}</div>
-            </div>` : ''}
-            ${evidenceChips ? `<div class="analysis-section">
-              <div class="analysis-label">根拠となる情報</div>
-              <div class="evidence-chips">${evidenceChips}</div>
-            </div>` : ''}
-            ${item.nursing_points ? `<div class="analysis-section" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
-              <div class="analysis-label">看護のポイント</div>
-              <div class="analysis-text" style="color:var(--teal);">${item.nursing_points}</div>
-            </div>` : ''}
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  // ── OK items (fulfilled / unknown) – compact inline list
-  if (okItems.length > 0) {
-    html += `<div class="results-section-label" style="margin-top:24px;">充足・情報不足項目</div>`;
-    html += `<div class="ok-items-list">` +
-      okItems.map(item => `
-        <div class="ok-item status-${item.status}">
-          <span class="ok-num">${item.id}</span>
-          <span class="ok-title">${item.title}</span>
-          <span class="ok-status-label badge badge-${item.status}">${statusLabel[item.status]}</span>
-          <span class="ok-summary">${item.summary || ''}</span>
-        </div>`).join('') +
-      `</div>`;
-  }
-
-  document.getElementById('itemsGrid').innerHTML = html;
-  saveSharedAssessment();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function toggleCard(idx) {
-  document.getElementById(`card-${idx}`).classList.toggle('open');
-}
-
-function resetForm() {
-  document.getElementById('results').classList.remove('active');
-  document.getElementById('analyzeBtn').disabled = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-  // ▼ 14koumoku 機能追加（APIキー自動保存 ＆ テキスト保存ボタン自動挿入）
-window.addEventListener('DOMContentLoaded', () => {
-  // 1. AIプロバイダ（既定Gemini・選択を記憶）と共通キーの自動復元
-  const providerSelect = document.getElementById('aiProvider');
-  if (providerSelect) {
-    const savedProvider = localStorage.getItem('ai_provider_14k');
-    providerSelect.value = ['gemini', 'claude', 'openai'].includes(savedProvider) ? savedProvider : 'gemini';
-    onProviderChange();
-  }
-  const keyInput = document.getElementById('apiKeyInput');
-  if (keyInput) {
-    keyInput.addEventListener('input', () => {
-      // 共通キーとして保存するのはGemini選択時だけ（他社キーの混入防止）
-      if (providerSelect && providerSelect.value === 'gemini') {
-        const v = keyInput.value.trim();
-        if (v) localStorage.setItem('gemini_api_key', v);
-        else localStorage.removeItem('gemini_api_key');
-      }
-    });
-  }
-
-  // 2. 結果表示エリア（itemsGrid）の上に「テキスト保存・コピー・関連図連携」バーを追加
-  const grid = document.getElementById('itemsGrid');
-  if (grid && grid.parentNode) {
-    const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;';
-    bar.innerHTML = `
-      <button type="button" onclick="downloadAssessmentTxt()" style="padding:8px 14px; background:#16a085; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">📄 テキスト(.txt)で保存</button>
-      <button type="button" onclick="copyAssessmentText()" style="padding:8px 14px; background:#0288d1; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">📋 テキストをコピー</button>
-      <a href="https://masayukiosato-ops.github.io/kanrenzu/" target="_blank" style="padding:8px 14px; background:#d81b60; color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;">🩺 この結果で関連図を作る →</a>
-      <a href="https://masayukiosato-ops.github.io/Nurse-techo/" target="_blank" style="padding:8px 14px; background:#5b8c5a; color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;">📔 ナース手帖で記録を作る →</a>
-    `;
-    grid.parentNode.insertBefore(bar, grid);
-  }
-});
-
-// テキストファイル（.txt）としてダウンロード
-function downloadAssessmentTxt() {
-  saveSharedAssessment();
-  const text = buildShareText();
-  if (!text.trim()) return alert('先にアセスメントを実行してください。');
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `ヘンダーソン14項目_${new Date().toISOString().slice(0, 10)}.txt`;
-  a.click();
-}
-
-// クリップボードへコピー＆連携保存
-function copyAssessmentText() {
-  saveSharedAssessment();
-  const text = buildShareText();
-  if (!text.trim()) return alert('先にアセスメントを実行してください。');
-  navigator.clipboard.writeText(text).then(() => {
-    alert('アセスメント結果をコピーし、関連図ツールへ連携保存しました！');
+function renderCenterView(){
+  const code=document.getElementById('mermaidCode').value.trim();
+  if(!code) return alert('先に関連図を描画してください（デモ描画でもOKです）。そのデータで中心ビューを作ります。');
+  const g=parseMermaidToGraph(code);
+  if(!g.nodes.length) return alert('図のデータを読み取れませんでした。');
+  const mode=(document.getElementById('layoutMode')||{}).value||'area';
+  const areaPos = mode==='area' ? computeAreaPositions(g) : null;
+  const elements=[
+    ...(mode==='area' ? ZONES.map(z=>({data:{id:'ZONE_'+z.id,label:z.label,zone:z.id}})) : []),
+    ...g.nodes.map(n=>{const st=CLASS_STYLE[n.cls]||CLASS_STYLE.cause; const d={id:n.id,label:n.label,cls:n.cls,level:st.level}; if(mode==='area' && ZONE_OF[n.cls]) d.parent='ZONE_'+ZONE_OF[n.cls]; return {data:d};}),
+    ...g.edges.map((e,i)=>({data:{id:'e'+i,source:e.source,target:e.target,type:e.type}}))
+  ];
+  if(cy) cy.destroy();
+  cy=cytoscape({
+    container:document.getElementById('cy'),
+    elements,
+    style:[
+      {selector:'node',style:{'label':'data(label)','text-wrap':'wrap','text-max-width':'130px','font-size':'11px','text-valign':'center','text-halign':'center','width':'label','height':'label','padding':'10px','border-width':2,'color':'#000'}},
+      ...Object.entries(CLASS_STYLE).map(([cls,st])=>({selector:'node[cls="'+cls+'"]',style:{'background-color':st.bg,'border-color':st.border,'border-width':st.bw,'shape':st.shape}})),
+      {selector:'node[cls="risk"]',style:{'border-style':'dashed'}},
+      {selector:'node[cls="treat"]',style:{'border-style':'dashed'}},
+      {selector:'node[cls="problem"]',style:{'border-style':'double'}},
+      {selector:'node[zone]',style:{'background-color':function(ele){const z=ZONES.find(z=>z.id===ele.data('zone'));return z?z.bg:'#f8f9fa';},'background-opacity':0.65,'border-color':'#cbbfa5','border-width':1,'label':'data(label)','text-valign':'top','text-halign':'center','font-size':'16px','font-weight':'bold','color':'#7a6a53','padding':'18px'}},
+      {selector:'edge',style:{'width':1.5,'line-color':'#888','target-arrow-color':'#888','target-arrow-shape':'triangle','curve-style':(mode==='area'?'taxi':'bezier'),'taxi-direction':'downward','taxi-turn':30}},
+      {selector:'edge[type="---"]',style:{'target-arrow-shape':'none','line-color':'#d81b60','width':2}},
+      {selector:'edge[type="-.->"]',style:{'line-style':'dotted','line-color':'#999','target-arrow-color':'#999'}},
+      {selector:'edge[type="==>"]',style:{'width':4,'line-color':'#16a085','target-arrow-color':'#16a085'}},
+      {selector:':selected',style:{'border-color':'#1565c0','border-width':5,'line-color':'#1565c0','target-arrow-color':'#1565c0'}}
+    ],
+    layout: mode==='area'
+      ? {name:'preset',positions:function(node){return areaPos[node.id()];},padding:30}
+      : {name:'concentric',concentric:function(node){return node.data('level');},levelWidth:function(){return 18;},minNodeSpacing:28,padding:30,startAngle: -Math.PI/2}
   });
+  undoStack=[]; connectMode=false; connectSource=null; updateConnectBtn();
+  cy.on('tap','node[cls]',function(evt){ if(connectMode) handleConnectTap(evt.target); });
+  cy.on('dblclick','node[cls]',function(evt){ editNodeLabel(evt.target); });
+  document.getElementById('cy').scrollIntoView({behavior:'smooth'});
+}
+/* ===== 自由編集 (v2.8: EdrawMax型の後から直せる編集) ===== */
+let undoStack=[], connectMode=false, connectSource=null, freeNodeSeq=0;
+function freeStatus(msg){const el=document.getElementById('freeEditStatus'); if(el) el.textContent=msg;}
+function requireCy(){ if(!cy){alert('先に「配置ビューで表示」を押してください。'); return false;} return true; }
+function pushUndo(){ if(!cy) return; undoStack.push(JSON.stringify(cy.json())); if(undoStack.length>30) undoStack.shift(); }
+function undoFreeEdit(){ if(!requireCy()) return; const s=undoStack.pop(); if(!s) return freeStatus('戻せる編集がありません。'); cy.json(JSON.parse(s)); freeStatus('1つ前の状態に戻しました。'); }
+function addFreeNode(){
+  if(!requireCy()) return;
+  const label=prompt('新しいマスの文字を入力してください（改行は \\n）'); if(label===null||!label.trim()) return;
+  const cls=document.getElementById('newNodeClass').value;
+  pushUndo();
+  let id; do{ id='F'+(++freeNodeSeq); }while(cy.getElementById(id).length);
+  const ext=cy.extent(); const pos={x:(ext.x1+ext.x2)/2, y:(ext.y1+ext.y2)/2};
+  const data={id,label:label.replace(/\\n/g,'\n'),cls,level:(CLASS_STYLE[cls]||CLASS_STYLE.cause).level};
+  const zone=ZONE_OF[cls];
+  if(zone && cy.getElementById('ZONE_'+zone).length) data.parent='ZONE_'+zone;
+  const n=cy.add({group:'nodes',data,position:pos});
+  cy.elements().unselect(); n.select();
+  freeStatus('マスを追加しました。ドラッグで好きな場所へ動かし、「線を引く」でつないでください。');
+}
+function editNodeLabel(node){
+  const cur=node.data('label');
+  const label=prompt('マスの文字（改行は \\n）', cur.replace(/\n/g,'\\n'));
+  if(label===null||!label.trim()) return;
+  pushUndo(); node.data('label',label.replace(/\\n/g,'\n')); freeStatus('文字を直しました。');
+}
+function editSelectedNode(){
+  if(!requireCy()) return;
+  const sel=cy.nodes(':selected').filter('[cls]');
+  if(sel.length!==1) return freeStatus('編集したいマスを1つクリックして選んでください。');
+  editNodeLabel(sel[0]);
+}
+function updateConnectBtn(){const b=document.getElementById('connectBtn'); if(b) b.textContent=connectMode?'🔗 線引き中（押すと終了）':'🔗 線を引く';}
+function toggleConnectMode(){
+  if(!requireCy()) return;
+  connectMode=!connectMode; connectSource=null; updateConnectBtn();
+  freeStatus(connectMode?'線の始まりのマスをクリックしてください。':'線引きを終わりました。');
+}
+function handleConnectTap(node){
+  if(!connectSource){ connectSource=node; cy.elements().unselect(); node.select(); freeStatus('始まりを選びました。次に、つなぎ先のマスをクリックしてください。'); return; }
+  if(connectSource.id()===node.id()){ freeStatus('同じマス同士はつなげません。つなぎ先を選んでください。'); return; }
+  const type=document.getElementById('newEdgeType').value;
+  const dup=cy.edges().some(e=>e.source().id()===connectSource.id()&&e.target().id()===node.id()&&e.data('type')===type);
+  if(dup){ freeStatus('同じ線がすでにあるので、追加しませんでした。'); connectSource=null; return; }
+  pushUndo();
+  cy.add({group:'edges',data:{id:'fe'+Date.now(),source:connectSource.id(),target:node.id(),type}});
+  freeStatus('線を引きました。続けて引くか、「線引き中」を押して終了してください。');
+  connectSource=null;
+}
+function deleteSelected(){
+  if(!requireCy()) return;
+  const sel=cy.elements(':selected').filter(function(ele){return ele.isEdge()||ele.data('cls');});
+  if(!sel.length) return freeStatus('消したいマスか線をクリックして選んでください。');
+  if(sel.nodes().some(n=>n.data('cls')==='patient') && !confirm('患者本人のマスも消えます。よろしいですか？')) return;
+  pushUndo(); sel.remove(); freeStatus('選択したものを消しました（「元に戻す」で戻せます）。');
+}
+function graphToMermaid(nodes,edges){
+  const esc=s=>String(s).replace(/"/g,'').replace(/\n/g,'<br>');
+  const def=n=>'  '+n.id+'["'+esc(n.label)+'"]:::'+(n.cls||'cause');
+  const social=nodes.filter(n=>n.cls==='life'), psycho=nodes.filter(n=>n.cls==='psycho');
+  const rest=nodes.filter(n=>n.cls!=='life'&&n.cls!=='psycho');
+  const lines=['flowchart TD'];
+  if(social.length){ lines.push('subgraph SOCIAL["社会面（左上）"]'); social.forEach(n=>lines.push(def(n))); lines.push('end'); }
+  if(psycho.length){ lines.push('subgraph PSYCHO["心理面（右上）"]'); psycho.forEach(n=>lines.push(def(n))); lines.push('end'); }
+  rest.forEach(n=>lines.push(def(n)));
+  edges.forEach(e=>lines.push(e.source+' '+e.type+' '+e.target));
+  lines.push(
+   'classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000',
+   'classDef cause fill:#f5f5f5,stroke:#666,color:#000',
+   'classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000',
+   'classDef symptom fill:#fff4e6,stroke:#e67e22,color:#000',
+   'classDef life fill:#e8f4f8,stroke:#2980b9,color:#000',
+   'classDef psycho fill:#f3e8fd,stroke:#8e44ad,color:#000',
+   'classDef treat fill:#e8f8f5,stroke:#16a085,stroke-dasharray:5 5,color:#000',
+   'classDef risk fill:#ffffff,stroke:#999,stroke-dasharray:5 5,color:#000',
+   'classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000');
+  return lines.join('\n');
+}
+function syncFreeEditToCode(){
+  if(!requireCy()) return;
+  const nodes=cy.nodes('[cls]').map(n=>({id:n.id(),label:n.data('label'),cls:n.data('cls')}));
+  const edges=cy.edges().map(e=>({source:e.source().id(),target:e.target().id(),type:e.data('type')||'-->'}));
+  document.getElementById('mermaidCode').value=graphToMermaid(nodes,edges);
+  freeStatus('編集内容をMermaidコードへ反映しました。「編集したコードで再描画」で通常ビューにも出せます。');
+}
+function downloadCenterPNG(){
+  if(!cy) return alert('先に配置ビューを表示してください。');
+  const url=cy.png({full:true,scale:3,bg:'#ffffff'});
+  const a=document.createElement('a');a.href=url;a.download='kanrenzu_center.png';a.click();
 }
 </script>
-
 <script>
-// ── 入力の自動保存（このブラウザにのみ保存）──
-(function(){
-  var IDS = ["age_sex","diagnosis","treatment","hospital_days","pre_adl","pre_nutrition","pre_elimination","pre_sleep","pre_role","pre_other","vitals","resp_circ","post_nutrition","post_elimination","mobility","post_sleep_pain","hygiene","communication","clothing","thermoreg","belief","recreation","learning","other_info"];
-  function save(){
-    var values = {};
-    IDS.forEach(function(id){ var el=document.getElementById(id); if(el) values[id]=el.value; });
-    try { localStorage.setItem('henderson_14_inputs', JSON.stringify({savedAt:new Date().toISOString(), values:values})); } catch(e) {}
-  }
-  window.addEventListener('DOMContentLoaded', function(){
+// ── 自動保存・復元（画面を移っても作業が消えないように） ──
+(function () {
+  var KEY = 'kanrenzu_autosave';
+  var timer = null;
+  function autosave() {
     try {
-      var raw = localStorage.getItem('henderson_14_inputs');
-      if (raw) {
-        var saved = JSON.parse(raw);
-        IDS.forEach(function(id){ var el=document.getElementById(id); if(el && saved.values && saved.values[id]) el.value=saved.values[id]; });
+      var info = document.getElementById('patientInfo').value;
+      var code = document.getElementById('mermaidCode').value;
+      if (!info.trim() && !code.trim()) return;
+      localStorage.setItem(KEY, JSON.stringify({ patientInfo: info, mermaidCode: code, savedAt: new Date().toISOString() }));
+    } catch (e) {}
+  }
+  function autosaveSoon() { clearTimeout(timer); timer = setTimeout(autosave, 600); }
+  document.getElementById('patientInfo').addEventListener('input', autosaveSoon);
+  document.getElementById('mermaidCode').addEventListener('input', autosaveSoon);
+  // 生成・再描画・自由編集の書き戻しのたびに保存
+  if (typeof renderMermaid === 'function') {
+    var origRender = renderMermaid;
+    renderMermaid = async function (code) { var r = await origRender(code); autosave(); return r; };
+  }
+  if (typeof syncFreeEditToCode === 'function') {
+    var origSync = syncFreeEditToCode;
+    syncFreeEditToCode = function () { var r = origSync(); autosave(); return r; };
+  }
+  // 画面を離れる直前にも保存
+  window.addEventListener('pagehide', autosave);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') autosave(); });
+  // 復元
+  window.addEventListener('load', function () {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || (!data.patientInfo && !data.mermaidCode)) return;
+      if (data.patientInfo) document.getElementById('patientInfo').value = data.patientInfo;
+      var when = data.savedAt ? new Date(data.savedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      var status = document.getElementById('status');
+      if (data.mermaidCode && data.mermaidCode.trim()) {
+        document.getElementById('mermaidCode').value = data.mermaidCode;
+        renderMermaid(data.mermaidCode).then(function (ok) {
+          status.textContent = ok
+            ? '↩️ 前回の作業を復元しました（' + when + ' 自動保存）。新しく始める場合は入力を書き換えてください。'
+            : '↩️ 前回の入力を復元しました（' + when + '）。図は「コードから再描画」で表示できます。';
+        });
+      } else {
+        status.textContent = '↩️ 前回の入力を復元しました（' + when + ' 自動保存）。';
       }
-    } catch(e) {}
-    IDS.forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input', save); });
+    } catch (e) {}
   });
 })();
 </script>
-
-<script>
-// ── ナース手帖からの再アセスメントデータ受け取り ──
-window.addEventListener('DOMContentLoaded', () => {
-  let payload = null;
-  try { const raw = localStorage.getItem('nurse_techo_to_14k'); if (raw) payload = JSON.parse(raw); } catch(e) {}
-  if (!payload || !payload.inputs) return;
-  const when = payload.savedAt ? new Date(payload.savedAt).toLocaleString('ja-JP') : '日時不明';
-  if (!confirm('ナース手帖から記録が届いています。\n\n送信日時：'+when+'\n事例：'+(payload.caseLabel||'（なし）')+'\n\nこの記録のS・Oデータで再アセスメントしますか？（該当欄に流し込みます）')) {
-    try { localStorage.removeItem('nurse_techo_to_14k'); } catch(e) {}
-    return;
-  }
-  const map = { vitals:'vitals', resp_circ:'resp_circ', communication:'communication', other_info:'other_info', learning:'learning' };
-  for (const key of Object.keys(map)) {
-    const el = document.getElementById(map[key]);
-    const v = payload.inputs[key];
-    if (el && v) { el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); }
-  }
-  try { localStorage.removeItem('nurse_techo_to_14k'); } catch(e) {}
-  alert('ナース手帖の記録を流し込みました。内容を確認して「分析する」を押してください。');
-});
-</script>
 </body>
 </html>
+
 
 
