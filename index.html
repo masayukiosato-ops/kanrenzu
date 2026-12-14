@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>看護過程 関連図メーカー v2.7（14項目連携・患者中心モデル）</title>
+<title>看護過程 関連図メーカー v2.8（14項目連携・患者中心モデル・自由編集）</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cytoscape@3/dist/cytoscape.min.js"></script>
 <style>
@@ -49,11 +49,58 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 .progress{font-size:.85rem;font-weight:bold;color:var(--accent)}
 @media print{header,.left-panel,.toolbar-print{display:none!important}.grid{grid-template-columns:1fr}body{padding:0}}
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── シリーズ共通デザイン（4ツール統一） ── */
+:root {
+  --series-primary: #0d7a5f;
+  --series-primary-dark: #0a5c47;
+  --series-accent: #8e44ad;
+  --series-bg: #f4f7f5;
+  --series-card: #ffffff;
+  --series-text: #22302a;
+  --series-muted: #6b7a72;
+  --series-border: #d9e4dd;
+  --series-radius: 12px;
+}
+body {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif !important;
+  background: var(--series-bg) !important;
+  color: var(--series-text);
+}
+button, input, select, textarea { font-family: inherit !important; }
+button { border-radius: 8px; }
+input, select, textarea { border: 1px solid var(--series-border); border-radius: 8px; }
+.card, .container { border-radius: var(--series-radius); }
+h1, h2, h3 { color: var(--series-primary-dark); }
+.series-header {
+  position: sticky; top: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  background: var(--series-card);
+  border-bottom: 3px solid var(--series-accent);
+  box-shadow: 0 1px 4px rgba(34,48,42,.08);
+  padding: 8px 14px;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+.series-brand { font-weight: 700; color: var(--series-primary-dark); font-size: 1rem; white-space: nowrap; }
+.series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.series-nav-link {
+  text-decoration: none; color: var(--series-primary-dark);
+  border: 1px solid var(--series-border); border-radius: 999px;
+  padding: 4px 12px; font-size: .85rem; font-weight: 500; background: #fff;
+}
+.series-nav-link:hover { border-color: var(--series-accent); }
+.series-nav-link.active { background: var(--series-accent); border-color: var(--series-accent); color: #fff; font-weight: 700; }
+</style>
 </head>
 <body>
+<header class="series-header"><div class="series-brand">🩺 看護実習サポート</div><nav class="series-nav"><a class="series-nav-link" href="https://masayukiosato-ops.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link active" href="https://masayukiosato-ops.github.io/kanrenzu/">関連図</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/matome/">まとめ</a></nav></header>
+
 <div class="container">
 <header>
-<h1>🩺 患者中心型 関連図メーカー v2.7（14項目連携版）</h1>
+<h1>🩺 患者中心型 関連図メーカー v2.8（14項目連携・自由編集版）</h1>
 <div class="api-box">
 <label>Gemini APIキー</label>
 <input type="password" id="apiKey" placeholder="AIzaSy...">
@@ -187,6 +234,25 @@ summary{font-weight:bold;cursor:pointer;font-size:.9rem}
 </span>
 </div>
 <p class="small">見本風エリア配置：左上＝社会面（淡い水色）、右上＝心理面（淡い黄色）、その下の結節点に患者本人、中央〜下＝病態（白地）、最下段＝看護問題が番号順に横一列。上から下へ読む配置です。放射状も選べます。ドラッグでマスを動かせます。</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0">
+<strong class="small">✏️ 自由編集：</strong>
+<select id="newNodeClass" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="cause">原因・背景</option><option value="symptom">症状・所見</option><option value="disease">疾患</option>
+<option value="life">社会面</option><option value="psycho">心理面</option><option value="risk">リスク</option>
+<option value="treat">治療</option><option value="problem">看護問題</option>
+</select>
+<button class="btn-import" onclick="addFreeNode()">＋ マス追加</button>
+<button class="btn-secondary" onclick="editSelectedNode()">✏️ 選択マス編集</button>
+<select id="newEdgeType" style="padding:7px;border:1px solid var(--border);border-radius:6px">
+<option value="-->">→ 原因→結果（実線）</option><option value="-.->">⇢ 予測・リスク（点線）</option>
+<option value="---">― 関連（矢印なし）</option><option value="==>">⇒ 治療線（太線）</option>
+</select>
+<button class="btn-secondary" id="connectBtn" onclick="toggleConnectMode()">🔗 線を引く</button>
+<button class="btn-secondary" onclick="deleteSelected()">🗑 選択削除</button>
+<button class="btn-secondary" onclick="undoFreeEdit()">↩️ 元に戻す</button>
+<button class="btn-import" style="background:#5b8c5a" onclick="syncFreeEditToCode()">🔄 編集をコードへ反映</button>
+<span class="small" id="freeEditStatus">マスをクリックで選択、ダブルクリックで文字編集できます。</span>
+</div>
 <div id="cy" style="height:640px;border:1px dashed var(--border);border-radius:6px;background:#fff"></div>
 </div>
 </div>
@@ -520,13 +586,102 @@ function renderCenterView(){
       {selector:'edge',style:{'width':1.5,'line-color':'#888','target-arrow-color':'#888','target-arrow-shape':'triangle','curve-style':(mode==='area'?'taxi':'bezier'),'taxi-direction':'downward','taxi-turn':30}},
       {selector:'edge[type="---"]',style:{'target-arrow-shape':'none','line-color':'#d81b60','width':2}},
       {selector:'edge[type="-.->"]',style:{'line-style':'dotted','line-color':'#999','target-arrow-color':'#999'}},
-      {selector:'edge[type="==>"]',style:{'width':4,'line-color':'#16a085','target-arrow-color':'#16a085'}}
+      {selector:'edge[type="==>"]',style:{'width':4,'line-color':'#16a085','target-arrow-color':'#16a085'}},
+      {selector:':selected',style:{'border-color':'#1565c0','border-width':5,'line-color':'#1565c0','target-arrow-color':'#1565c0'}}
     ],
     layout: mode==='area'
       ? {name:'preset',positions:function(node){return areaPos[node.id()];},padding:30}
       : {name:'concentric',concentric:function(node){return node.data('level');},levelWidth:function(){return 18;},minNodeSpacing:28,padding:30,startAngle: -Math.PI/2}
   });
+  undoStack=[]; connectMode=false; connectSource=null; updateConnectBtn();
+  cy.on('tap','node[cls]',function(evt){ if(connectMode) handleConnectTap(evt.target); });
+  cy.on('dblclick','node[cls]',function(evt){ editNodeLabel(evt.target); });
   document.getElementById('cy').scrollIntoView({behavior:'smooth'});
+}
+/* ===== 自由編集 (v2.8: EdrawMax型の後から直せる編集) ===== */
+let undoStack=[], connectMode=false, connectSource=null, freeNodeSeq=0;
+function freeStatus(msg){const el=document.getElementById('freeEditStatus'); if(el) el.textContent=msg;}
+function requireCy(){ if(!cy){alert('先に「配置ビューで表示」を押してください。'); return false;} return true; }
+function pushUndo(){ if(!cy) return; undoStack.push(JSON.stringify(cy.json())); if(undoStack.length>30) undoStack.shift(); }
+function undoFreeEdit(){ if(!requireCy()) return; const s=undoStack.pop(); if(!s) return freeStatus('戻せる編集がありません。'); cy.json(JSON.parse(s)); freeStatus('1つ前の状態に戻しました。'); }
+function addFreeNode(){
+  if(!requireCy()) return;
+  const label=prompt('新しいマスの文字を入力してください（改行は \\n）'); if(label===null||!label.trim()) return;
+  const cls=document.getElementById('newNodeClass').value;
+  pushUndo();
+  let id; do{ id='F'+(++freeNodeSeq); }while(cy.getElementById(id).length);
+  const ext=cy.extent(); const pos={x:(ext.x1+ext.x2)/2, y:(ext.y1+ext.y2)/2};
+  const data={id,label:label.replace(/\\n/g,'\n'),cls,level:(CLASS_STYLE[cls]||CLASS_STYLE.cause).level};
+  const zone=ZONE_OF[cls];
+  if(zone && cy.getElementById('ZONE_'+zone).length) data.parent='ZONE_'+zone;
+  const n=cy.add({group:'nodes',data,position:pos});
+  cy.elements().unselect(); n.select();
+  freeStatus('マスを追加しました。ドラッグで好きな場所へ動かし、「線を引く」でつないでください。');
+}
+function editNodeLabel(node){
+  const cur=node.data('label');
+  const label=prompt('マスの文字（改行は \\n）', cur.replace(/\n/g,'\\n'));
+  if(label===null||!label.trim()) return;
+  pushUndo(); node.data('label',label.replace(/\\n/g,'\n')); freeStatus('文字を直しました。');
+}
+function editSelectedNode(){
+  if(!requireCy()) return;
+  const sel=cy.nodes(':selected').filter('[cls]');
+  if(sel.length!==1) return freeStatus('編集したいマスを1つクリックして選んでください。');
+  editNodeLabel(sel[0]);
+}
+function updateConnectBtn(){const b=document.getElementById('connectBtn'); if(b) b.textContent=connectMode?'🔗 線引き中（押すと終了）':'🔗 線を引く';}
+function toggleConnectMode(){
+  if(!requireCy()) return;
+  connectMode=!connectMode; connectSource=null; updateConnectBtn();
+  freeStatus(connectMode?'線の始まりのマスをクリックしてください。':'線引きを終わりました。');
+}
+function handleConnectTap(node){
+  if(!connectSource){ connectSource=node; cy.elements().unselect(); node.select(); freeStatus('始まりを選びました。次に、つなぎ先のマスをクリックしてください。'); return; }
+  if(connectSource.id()===node.id()){ freeStatus('同じマス同士はつなげません。つなぎ先を選んでください。'); return; }
+  const type=document.getElementById('newEdgeType').value;
+  const dup=cy.edges().some(e=>e.source().id()===connectSource.id()&&e.target().id()===node.id()&&e.data('type')===type);
+  if(dup){ freeStatus('同じ線がすでにあるので、追加しませんでした。'); connectSource=null; return; }
+  pushUndo();
+  cy.add({group:'edges',data:{id:'fe'+Date.now(),source:connectSource.id(),target:node.id(),type}});
+  freeStatus('線を引きました。続けて引くか、「線引き中」を押して終了してください。');
+  connectSource=null;
+}
+function deleteSelected(){
+  if(!requireCy()) return;
+  const sel=cy.elements(':selected').filter(function(ele){return ele.isEdge()||ele.data('cls');});
+  if(!sel.length) return freeStatus('消したいマスか線をクリックして選んでください。');
+  if(sel.nodes().some(n=>n.data('cls')==='patient') && !confirm('患者本人のマスも消えます。よろしいですか？')) return;
+  pushUndo(); sel.remove(); freeStatus('選択したものを消しました（「元に戻す」で戻せます）。');
+}
+function graphToMermaid(nodes,edges){
+  const esc=s=>String(s).replace(/"/g,'').replace(/\n/g,'<br>');
+  const def=n=>'  '+n.id+'["'+esc(n.label)+'"]:::'+(n.cls||'cause');
+  const social=nodes.filter(n=>n.cls==='life'), psycho=nodes.filter(n=>n.cls==='psycho');
+  const rest=nodes.filter(n=>n.cls!=='life'&&n.cls!=='psycho');
+  const lines=['flowchart TD'];
+  if(social.length){ lines.push('subgraph SOCIAL["社会面（左上）"]'); social.forEach(n=>lines.push(def(n))); lines.push('end'); }
+  if(psycho.length){ lines.push('subgraph PSYCHO["心理面（右上）"]'); psycho.forEach(n=>lines.push(def(n))); lines.push('end'); }
+  rest.forEach(n=>lines.push(def(n)));
+  edges.forEach(e=>lines.push(e.source+' '+e.type+' '+e.target));
+  lines.push(
+   'classDef patient fill:#fff0f5,stroke:#d81b60,stroke-width:3px,color:#000',
+   'classDef cause fill:#f5f5f5,stroke:#666,color:#000',
+   'classDef disease fill:#ffe6e6,stroke:#cc0000,stroke-width:2px,color:#000',
+   'classDef symptom fill:#fff4e6,stroke:#e67e22,color:#000',
+   'classDef life fill:#e8f4f8,stroke:#2980b9,color:#000',
+   'classDef psycho fill:#f3e8fd,stroke:#8e44ad,color:#000',
+   'classDef treat fill:#e8f8f5,stroke:#16a085,stroke-dasharray:5 5,color:#000',
+   'classDef risk fill:#ffffff,stroke:#999,stroke-dasharray:5 5,color:#000',
+   'classDef problem fill:#fff9c4,stroke:#f39c12,stroke-width:3px,color:#000');
+  return lines.join('\n');
+}
+function syncFreeEditToCode(){
+  if(!requireCy()) return;
+  const nodes=cy.nodes('[cls]').map(n=>({id:n.id(),label:n.data('label'),cls:n.data('cls')}));
+  const edges=cy.edges().map(e=>({source:e.source().id(),target:e.target().id(),type:e.data('type')||'-->'}));
+  document.getElementById('mermaidCode').value=graphToMermaid(nodes,edges);
+  freeStatus('編集内容をMermaidコードへ反映しました。「編集したコードで再描画」で通常ビューにも出せます。');
 }
 function downloadCenterPNG(){
   if(!cy) return alert('先に配置ビューを表示してください。');
@@ -536,3 +691,4 @@ function downloadCenterPNG(){
 </script>
 </body>
 </html>
+
