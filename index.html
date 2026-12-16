@@ -123,6 +123,7 @@ h1, h2, h3 { color: var(--series-primary-dark); }
 <button class="btn-outline" onclick="saveDraft()">💾 下書き保存</button>
 <button class="btn-outline" onclick="loadDraft()">📂 下書き復元</button>
 </div>
+<div role="alert" style="margin:10px 0;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。</div>
 <textarea id="patientInfo" placeholder="14項目ツールから引用するか、アセスメントデータを貼り付けてください。迷ったら、まず『見本事例を読み込む』で練習できます。"></textarea>
 
 <details class="step" open>
@@ -279,7 +280,7 @@ h1, h2, h3 { color: var(--series-primary-dark); }
 </div>
 
 <script>
-mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{htmlLabels:true,curve:'basis'}});
+mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'antiscript',flowchart:{htmlLabels:true,curve:'basis'}});
 const SAMPLE = `A氏、50歳・男性、BMI 25
 診断名：細菌性肺炎
 既往歴：なし
@@ -353,9 +354,16 @@ try{ const nraw=localStorage.getItem('nurse_techo_record_json'); if(nraw){ const
 document.querySelectorAll('.chk').forEach(c=>c.addEventListener('change',updateProgress)); updateProgress();
 };
 function updateProgress(){const all=document.querySelectorAll('.chk');const done=[...all].filter(c=>c.checked).length;document.getElementById('checkProgress').textContent=` ― ${done} / ${all.length} 完了`;}
-function saveKey(){localStorage.setItem('gemini_api_key',document.getElementById('apiKey').value.trim());alert('APIキーを保存しました。');}
+function isValidGeminiKeyKz(v){return /^AIza[0-9A-Za-z_-]{20,}$/.test(String(v||'').trim());}
+function saveKey(){
+  const v=document.getElementById('apiKey').value.trim();
+  if(!v){alert('APIキーが空のため保存しませんでした。保存済みの共有キーはそのまま残っています。');return;}
+  if(!isValidGeminiKeyKz(v)){alert('APIキーの形式が正しくないため保存しませんでした（AIzaで始まるキーを入力してください）。保存済みの共有キーはそのまま残っています。');return;}
+  try{localStorage.setItem('gemini_api_key',v);alert('APIキーを保存しました。');}
+  catch(e){alert('APIキーの保存に失敗しました: '+(e&&e.message?e.message:e));}
+}
 function loadSample(){document.getElementById('patientInfo').value=SAMPLE;document.getElementById('status').textContent='✅ 見本事例（細菌性肺炎）を読み込みました。そのままデモ描画できます。';}
-function saveDraft(){localStorage.setItem('kanrenzu_draft',document.getElementById('patientInfo').value);alert('下書きをこのブラウザに保存しました。');}
+function saveDraft(){try{localStorage.setItem('kanrenzu_draft',document.getElementById('patientInfo').value);alert('下書きをこのブラウザに保存しました。');}catch(e){alert('下書きの保存に失敗しました: '+(e&&e.message?e.message:e));}}
 function loadDraft(){const d=localStorage.getItem('kanrenzu_draft');if(d){document.getElementById('patientInfo').value=d;}else alert('保存された下書きがありません。');}
 function getSharedMeta(){
   try{
@@ -393,7 +401,14 @@ function importFromNurseTecho(){
   document.getElementById('status').textContent='✅ ナース手帖の記録を追加しました（'+(payload.caseLabel||'')+'）。S（患者の言葉）とO（バイタル等）が関連図の材料になります。';
 }
 async function pasteFromClipboard(){try{const t=await navigator.clipboard.readText();document.getElementById('patientInfo').value=t;document.getElementById('status').textContent='📋 クリップボードから貼り付けました。';}catch(e){alert('ブラウザの権限により自動貼り付けできませんでした。入力欄をタップして手動でペーストしてください。');}}
-function clearText(){document.getElementById('patientInfo').value='';document.getElementById('status').textContent='';}
+function clearText(){
+  if(!confirm('入力内容・関連図・自動保存・下書きをすべて削除しますか？\nAPIキーは削除されません。'))return;
+  document.getElementById('patientInfo').value='';
+  var mc=document.getElementById('mermaidCode'); if(mc)mc.value='';
+  var da=document.getElementById('diagram-area'); if(da)da.innerHTML='';
+  ['kanrenzu_autosave','kanrenzu_draft'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  document.getElementById('status').textContent='🗑 入力・図・自動保存・下書きを削除しました。';
+}
 async function renderMermaid(code){
 document.getElementById('mermaidCode').value=code;
 try{const {svg}=await mermaid.render('mermaid-svg-'+Date.now(),code);document.getElementById('diagram-area').innerHTML=svg;return true;}
@@ -467,7 +482,7 @@ async function exportSVGData(){
   const code=document.getElementById('mermaidCode').value.trim();
   if(code){
     try{
-      mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{htmlLabels:false,curve:'basis'}});
+      mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'antiscript',flowchart:{htmlLabels:false,curve:'basis'}});
       const {svg}=await mermaid.render('mermaid-export-'+Date.now(),code);
       const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
       const el=doc.querySelector('svg');
@@ -478,7 +493,7 @@ async function exportSVGData(){
       return {text:new XMLSerializer().serializeToString(el), w:size.w, h:size.h};
     }catch(e){ /* 失敗時は画面のSVGを使う */ }
     finally{
-      mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{htmlLabels:true,curve:'basis'}});
+      mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'antiscript',flowchart:{htmlLabels:true,curve:'basis'}});
     }
   }
   return serializedDiagramSVG();
@@ -507,7 +522,10 @@ async function saveFileBlob(blob,filename){
       await navigator.share({files:[file]});
       return true;
     }
-  }catch(e){ if(e && e.name==='AbortError')return true; }
+  }catch(e){
+    if(e && e.name==='AbortError'){ alert('保存をキャンセルしました。ファイルは保存されていません。'); return false; }
+    alert('共有シートでの保存に失敗しました（'+(e&&e.message?e.message:e)+'）。ダウンロード方式で再試行します。');
+  }
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
@@ -517,7 +535,7 @@ async function getPNGBlob(){const data=await exportSVGData();if(!data)return nul
 async function downloadSVG(){
   const data=await exportSVGData(); if(!data)return alert('先に関連図を描画してください。');
   const blob=new Blob([data.text],{type:'image/svg+xml;charset=utf-8'});
-  await saveFileBlob(blob,'kanrenzu.svg');
+  const okSvg=await saveFileBlob(blob,'kanrenzu.svg'); if(!okSvg) document.getElementById('status').textContent='⚠️ SVGは保存されていません。';
 }
 let diagramZoom=1;
 function applyZoom(){
@@ -756,7 +774,7 @@ async function downloadCenterPNG(){
   if(!cy) return alert('先に配置ビューを表示してください。');
   const url=cy.png({full:true,scale:3,bg:'#ffffff'});
   const blob=await (await fetch(url)).blob();
-  await saveFileBlob(blob,'kanrenzu_center.png');
+  const okC=await saveFileBlob(blob,'kanrenzu_center.png'); if(!okC) document.getElementById('status').textContent='⚠️ 配置ビューPNGは保存されていません。';
 }
 </script>
 <script>
@@ -768,7 +786,7 @@ async function downloadCenterPNG(){
     try {
       var info = document.getElementById('patientInfo').value;
       var code = document.getElementById('mermaidCode').value;
-      if (!info.trim() && !code.trim()) return;
+      if (!info.trim() && !code.trim()) { try{localStorage.removeItem(KEY);}catch(e){} return; }
       localStorage.setItem(KEY, JSON.stringify({ patientInfo: info, mermaidCode: code, savedAt: new Date().toISOString() }));
     } catch (e) {}
   }
