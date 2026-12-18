@@ -130,7 +130,7 @@ h1{overflow-wrap:anywhere}
 <h1>🩺 患者中心型 関連図メーカー（14項目連携・自由編集版）</h1>
 <div class="api-box">
 <label>Gemini APIキー</label>
-<input type="password" id="apiKey" placeholder="AIzaSy...">
+<input type="password" id="apiKey" placeholder="APIキー（Google AI Studio）">
 <button class="btn-secondary" onclick="saveKey()">保存</button>
 </div>
 </header>
@@ -150,7 +150,7 @@ h1{overflow-wrap:anywhere}
 <button class="btn-outline" onclick="saveDraft()">💾 下書き保存</button>
 <button class="btn-outline" onclick="loadDraft()">📂 下書き復元</button>
 </div>
-<div role="alert" style="margin:10px 0;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。</div>
+<div role="alert" style="margin:10px 0;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。<br>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など、組み合わせで特定できる情報。<br>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</div>
 <textarea id="patientInfo" placeholder="14項目ツールから引用するか、アセスメントデータを貼り付けてください。迷ったら、まず『見本事例を読み込む』で練習できます。"></textarea>
 
 <details class="step" open>
@@ -439,11 +439,11 @@ try{ const nraw=localStorage.getItem('nurse_techo_record_json'); if(nraw){ const
 document.querySelectorAll('.chk').forEach(c=>c.addEventListener('change',updateProgress)); updateProgress();
 };
 function updateProgress(){const all=document.querySelectorAll('.chk');const done=[...all].filter(c=>c.checked).length;document.getElementById('checkProgress').textContent=` ― ${done} / ${all.length} 完了`;}
-function isValidGeminiKeyKz(v){return /^AIza[0-9A-Za-z_-]{20,}$/.test(String(v||'').trim());}
+function isValidGeminiKeyKz(v){return /^(AIza|AQ\.)[0-9A-Za-z_.-]{20,}$/.test(String(v||'').trim());}
 function saveKey(){
   const v=document.getElementById('apiKey').value.trim();
   if(!v){alert('APIキーが空のため保存しませんでした。保存済みの共有キーはそのまま残っています。');return;}
-  if(!isValidGeminiKeyKz(v)){alert('APIキーの形式が正しくないため保存しませんでした（AIzaで始まるキーを入力してください）。保存済みの共有キーはそのまま残っています。');return;}
+  if(!isValidGeminiKeyKz(v)){alert('APIキーの形式が正しくないため保存しませんでした（Google AI Studioで発行したキーを入力してください）。保存済みの共有キーはそのまま残っています。');return;}
   try{localStorage.setItem('gemini_api_key',v);alert('APIキーを保存しました。');}
   catch(e){alert('APIキーの保存に失敗しました: '+(e&&e.message?e.message:e));}
 }
@@ -577,8 +577,13 @@ try{data=JSON.parse(responseText);}catch(e){
   throw new Error('AIからの応答を読み取れませんでした（JSON形式ではありません）。通信状態を確認して、時間をおいて再試行してください。既存の図・コードは上書きしていません。');
 }
 if(!res.ok||(data&&data.error)){
-  const apiMsg=(data&&data.error&&data.error.message)?data.error.message:('HTTP '+res.status);
-  throw new Error('AIの呼び出しに失敗しました: '+apiMsg+'（APIキーが正しいか、利用上限に達していないか確認してください）');
+  const st=res.status;
+  const apiMsg=(st===400)?'送信内容またはAPIキーに問題があり、AIが受け付けませんでした。APIキーが正しいか確認してください。'
+    :(st===401||st===403)?'APIキーが無効か、このキーでは利用できない状態です。Google AI Studioでキーの状態を確認してください。'
+    :(st===404)?'使用するAIモデルが見つかりませんでした。時間をおいてもう一度お試しください。続く場合は管理者に連絡してください。'
+    :(st===429)?'AIの利用制限（回数・上限）に達しました。しばらく待ってから、もう一度お試しください。'
+    :'AIサーバーでエラーが発生しました（コード '+st+'）。時間をおいて、もう一度お試しください。';
+  throw new Error('AIの呼び出しに失敗しました。'+apiMsg+'既存の図・コードは上書きしていません。');
 }
 const blockReason=data&&data.promptFeedback&&data.promptFeedback.blockReason;
 if(blockReason)throw new Error('AIが入力内容を処理できませんでした（ブロック理由: '+blockReason+'）。入力内容を見直して再試行してください。既存の図・コードは上書きしていません。');
